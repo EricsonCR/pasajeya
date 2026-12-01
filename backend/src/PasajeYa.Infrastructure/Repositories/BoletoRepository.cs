@@ -36,6 +36,12 @@ public class BoletoRepository : IBoletoRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task RegistrarPagoRechazadoAsync(Pago pago)
+    {
+        _context.Pagos.Add(pago);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task ReservarAsync(Boleto boletoNuevo, Boleto? boletoVencido)
     {
         try
