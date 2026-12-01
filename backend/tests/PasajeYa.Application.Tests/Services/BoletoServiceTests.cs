@@ -363,16 +363,21 @@ public class BoletoServiceTests
     }
 
     [Fact]
-    public async Task PagarAsync_PagoRechazado_NoRegistraPago()
+    public async Task PagarAsync_PagoRechazado_GuardaRechazoYLanzaPagoRechazado()
     {
         // Arrange
         _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
         _pasarelaPago.CobrarAsync(Arg.Any<SolicitudCobro>()).Returns(new ResultadoCobro(false, "PAY02"));
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _boletoService.PagarAsync(120, _pagoValido));
+        var ex = await Assert.ThrowsAsync<PagoRechazadoException>(() => _boletoService.PagarAsync(120, _pagoValido));
 
         // Assert
+        Assert.Equal(402, ex.StatusCode);
+        Assert.Equal("Pago rechazado", ex.Message);
+        await _boletoRepository.Received(1).RegistrarPagoRechazadoAsync(Arg.Is<Pago>(p =>
+            p.BoletoId == 120 && p.Estado == EstadoPago.Rechazado && p.NumeroOperacion == "PAY02"
+            && p.Monto == 69.90m && p.Fecha == Ahora));
         await _boletoRepository.DidNotReceive().RegistrarPagoAsync(Arg.Any<Boleto>(), Arg.Any<Pago>());
     }
 }

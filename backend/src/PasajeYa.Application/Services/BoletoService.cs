@@ -73,18 +73,22 @@ public class BoletoService : IBoletoService
 
         var resultado = await _pasarelaPago.CobrarAsync(solicitudCobro);
 
-        if (!resultado.Aprobado)
-            throw new InvalidOperationException("Pago rechazado");
-
         var ahora = _timeProvider.GetLocalNow().DateTime;
         var pago = new Pago
         {
-            Estado = EstadoPago.Aprobado,
+            Estado = resultado.Aprobado ? EstadoPago.Aprobado : EstadoPago.Rechazado,
             NumeroOperacion = resultado.NumeroOperacion,
             Monto = monto,
             Fecha = ahora,
             BoletoId = boletoId
         };
+
+        if (!resultado.Aprobado)
+        {
+            await _boletoRepository.RegistrarPagoRechazadoAsync(pago);
+            throw new PagoRechazadoException("Pago rechazado");
+        }
+
         await _boletoRepository.RegistrarPagoAsync(boleto, pago);
 
         return new PagoDto(
