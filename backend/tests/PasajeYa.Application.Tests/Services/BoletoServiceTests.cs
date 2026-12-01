@@ -380,4 +380,52 @@ public class BoletoServiceTests
             && p.Monto == 69.90m && p.Fecha == Ahora));
         await _boletoRepository.DidNotReceive().RegistrarPagoAsync(Arg.Any<Boleto>(), Arg.Any<Pago>());
     }
+
+    [Fact]
+    public async Task PagarAsync_BoletoPagado_LanzaConflictoYNoCobra()
+    {
+        // Arrange
+        var boleto = BoletoReservado();
+        boleto.Estado = EstadoBoleto.Pagado;
+        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+
+        // Assert
+        Assert.Equal("Este boleto ya fue pagado", ex.Message);
+        await _pasarelaPago.DidNotReceive().CobrarAsync(Arg.Any<SolicitudCobro>());
+    }
+
+    [Fact]
+    public async Task PagarAsync_ReservaVencida_LanzaConflictoYNoCobra()
+    {
+        // Arrange
+        var boleto = BoletoReservado();
+        boleto.ReservadoHasta = Ahora.AddMinutes(-1);
+        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+
+        // Assert
+        Assert.Equal("Tu reserva venció, elige el asiento otra vez", ex.Message);
+        await _pasarelaPago.DidNotReceive().CobrarAsync(Arg.Any<SolicitudCobro>());
+    }
+
+    [Fact]
+    public async Task PagarAsync_BoletoAnulado_LanzaConflictoYNoCobra()
+    {
+        // Arrange
+        var boleto = BoletoReservado();
+        boleto.Estado = EstadoBoleto.Anulado;
+        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+
+        // Assert
+        Assert.Equal("Tu reserva venció, elige el asiento otra vez", ex.Message);
+        await _pasarelaPago.DidNotReceive().CobrarAsync(Arg.Any<SolicitudCobro>());
+    }
 }
