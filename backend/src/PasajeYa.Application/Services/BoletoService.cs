@@ -59,6 +59,9 @@ public class BoletoService : IBoletoService
         if (errores.Count > 0)
             throw new ValidacionException("Error al validar datos de pago", errores);
 
+        if (boleto.Estado == EstadoBoleto.Pagado)
+            throw new ConflictoException("Este boleto ya fue pagado");
+
         var monto = boleto.Viaje!.Precio;
         var solicitudCobro = new SolicitudCobro
         (
