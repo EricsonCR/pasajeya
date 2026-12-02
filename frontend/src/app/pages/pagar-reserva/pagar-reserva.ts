@@ -25,6 +25,8 @@ export class PagarReserva implements OnInit, OnDestroy {
   private brick: any;
   private claveIdempotencia = '';
   protected pago = signal<Pago | null>(null);
+  protected errorPago = signal<string | null>(null);
+  protected puedePagar = signal<boolean>(true);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -42,6 +44,7 @@ export class PagarReserva implements OnInit, OnDestroy {
     this.modalAbierto.set(true);
     this.claveIdempotencia = crypto.randomUUID();
     setTimeout(() => this.crearBrick());
+    this.errorPago.set(null);
   }
 
   cerrarModal() {
@@ -69,8 +72,15 @@ export class PagarReserva implements OnInit, OnDestroy {
       correoPagador: formData.payer.email,
       claveIdempotencia: this.claveIdempotencia,
     };
-    const pago = await firstValueFrom(this.boletoService.pagar(this.detalle()!.id, request));
-    this.pago.set(pago);
+    try {
+      const pago = await firstValueFrom(this.boletoService.pagar(this.detalle()!.id, request));
+      this.pago.set(pago);
+    } catch (err: any) {
+      if (err.status === 409) {
+        this.puedePagar.set(false);
+      }
+      this.errorPago.set(err.error?.detail ?? 'No se pudo procesar el pago, intenta otra vez');
+    }
     this.cerrarModal();
   }
 

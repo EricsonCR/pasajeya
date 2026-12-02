@@ -51,6 +51,7 @@ public class BoletoService : IBoletoService
     public async Task<PagoDto> PagarAsync(int boletoId, PagarBoletoRequest request)
     {
         var errores = ValidarPago(request);
+        var ahora = _timeProvider.GetLocalNow().DateTime;
         var boleto = await _boletoRepository.ObtenerPorIdAsync(boletoId);
 
         if (boleto is null)
@@ -58,6 +59,12 @@ public class BoletoService : IBoletoService
 
         if (errores.Count > 0)
             throw new ValidacionException("Error al validar datos de pago", errores);
+
+        if (boleto.Estado == EstadoBoleto.Pagado)
+            throw new ConflictoException("Este boleto ya fue pagado");
+
+        if (!boleto.EstadoActivo(ahora))
+            throw new ConflictoException("Tu reserva venció, elige el asiento otra vez");
 
         var monto = boleto.Viaje!.Precio;
         var solicitudCobro = new SolicitudCobro
@@ -73,18 +80,21 @@ public class BoletoService : IBoletoService
 
         var resultado = await _pasarelaPago.CobrarAsync(solicitudCobro);
 
-        if (!resultado.Aprobado)
-            throw new InvalidOperationException("Pago rechazado");
-
-        var ahora = _timeProvider.GetLocalNow().DateTime;
         var pago = new Pago
         {
-            Estado = EstadoPago.Aprobado,
+            Estado = resultado.Aprobado ? EstadoPago.Aprobado : EstadoPago.Rechazado,
             NumeroOperacion = resultado.NumeroOperacion,
             Monto = monto,
             Fecha = ahora,
             BoletoId = boletoId
         };
+
+        if (!resultado.Aprobado)
+        {
+            await _boletoRepository.RegistrarPagoRechazadoAsync(pago);
+            throw new PagoRechazadoException("Pago rechazado");
+        }
+
         await _boletoRepository.RegistrarPagoAsync(boleto, pago);
 
         return new PagoDto(

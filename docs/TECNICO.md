@@ -13,7 +13,7 @@ Capas del backend, organización del frontend y estructura del repositorio en el
 | Swagger | Swagger UI para probar los endpoints desde el navegador. |
 | Idioma | Dominio en español (`Viaje`), términos técnicos en inglés (`Controller`, `Dto`). |
 | Repositorios | Interfaz en Application e implementación en Infrastructure: Application no depende de EF Core. |
-| Errores | `AppException` → `ValidacionException` (400), `NoEncontradoException` (404), `ConflictoException` (409); `AppExceptionHandler` las convierte en `ProblemDetails`. |
+| Errores | `AppException` → `ValidacionException` (400), `PagoRechazadoException` (402), `NoEncontradoException` (404), `ConflictoException` (409); `AppExceptionHandler` las convierte en `ProblemDetails`. |
 | Reloj | `TimeProvider` inyectado: permite probar reglas de "hoy" o "ahora" con un reloj fijo. |
 | Zona | Hora local de Perú (`DateTime`), sin UTC: un solo país. |
 | Concurrencia | Índice único filtrado en Boleto; `DbUpdateException` → 409: la base de datos evita la doble reserva. |

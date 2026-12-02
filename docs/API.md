@@ -183,7 +183,17 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 }
 ```
 
+**Response 402:** pago rechazado. El boleto sigue `Reservado` y se puede reintentar mientras la reserva siga vigente.
+```json
+{ "status": 402, "detail": "Pago rechazado" }
+```
+
 **Response 404:** el boleto no existe.
 ```json
 { "status": 404, "detail": "El boleto 99999 no existe" }
+```
+
+**Response 409:** la reserva venció. También ocurre si el boleto ya fue pagado, con `detail`: "Este boleto ya fue pagado".
+```json
+{ "status": 409, "detail": "Tu reserva venció, elige el asiento otra vez" }
 ```
