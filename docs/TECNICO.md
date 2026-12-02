@@ -8,6 +8,7 @@ Capas del backend, organización del frontend y estructura del repositorio en el
 | Clave | Decisión |
 |---|---|
 | Plataforma | .NET 10 (LTS), solución `.slnx` y API con controllers: soporte largo y estilo común en empresas. |
+| SDK | `backend/global.json` fija el SDK 10 (`rollForward: latestFeature`): todos compilan con .NET 10 aunque tengan instalado un SDK más nuevo. |
 | BaseDatos | SQL Server 2022 local (Docker más adelante): motor habitual con .NET. |
 | Secretos | User Secrets para la cadena de conexión (`ConnectionStrings:PasajeYa`) y el Access Token de Mercado Pago (`MercadoPago:AccessToken`): no se suben credenciales. La Public Key va en el `environment` del front porque es pública. |
 | Swagger | Swagger UI para probar los endpoints desde el navegador. |
