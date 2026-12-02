@@ -14,6 +14,9 @@
       <p><strong>Precio:</strong> {{ d.precio | currency: 'PEN' : 'S/ ' }}</p>
       <p><strong>Paga antes de:</strong> {{ d.reservadoHasta | date: 'dd/MM/yyyy HH:mm' }}</p>
     </section>
+    @if (errorPago(); as msg) {
+      <p class="error aviso">{{ msg }}</p>
+    }
     @if (pago(); as p) {
       <p class="exito"><strong>Pago aprobado.</strong> N.º de operación: {{ p.numeroOperacion }}</p>
       <a class="boton" [routerLink]="['/boletos', d.id, 'comprobante']">Ver comprobante</a>
