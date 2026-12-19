@@ -1,5 +1,6 @@
 export interface DetalleBoleto {
   id: number;
+  viajeId: number;
   estado: string;
   origen: string;
   destino: string;
@@ -9,7 +10,7 @@ export interface DetalleBoleto {
   nombres: string;
   apellidos: string;
   dni: string;
-  reservadoHasta: string;
+  reservadoHasta: string | null;
   numeroOperacion: string | null;
   fechaPago: string | null;
 }

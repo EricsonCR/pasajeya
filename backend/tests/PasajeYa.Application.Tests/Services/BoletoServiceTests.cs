@@ -207,6 +207,7 @@ public class BoletoServiceTests
         var boleto = new Boleto
         {
             Id = 120,
+            ViajeId = 3,
             NumeroAsiento = 5,
             Estado = EstadoBoleto.Reservado,
             Dni = "46348500",
@@ -231,6 +232,7 @@ public class BoletoServiceTests
 
         // Assert
         Assert.Equal(120, detalle.Id);
+        Assert.Equal(3, detalle.ViajeId);
         Assert.Equal(EstadoBoleto.Reservado, detalle.Estado);
         Assert.Equal("Lima", detalle.Origen);
         Assert.Equal("Arequipa", detalle.Destino);

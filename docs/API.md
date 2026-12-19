@@ -126,6 +126,7 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 ```json
 {
   "id": 120,
+  "viajeId": 3,
   "estado": "Reservado",
   "origen": "Lima",
   "destino": "Arequipa",

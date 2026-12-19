@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BoletoService } from '../../services/boleto.service';
 import { DetalleBoleto } from '../../models/detalle-boleto';
@@ -27,12 +27,32 @@ export class PagarReserva implements OnInit, OnDestroy {
   protected pago = signal<Pago | null>(null);
   protected errorPago = signal<string | null>(null);
   protected puedePagar = signal<boolean>(true);
+  protected segundosRestantes = signal<number | null>(null);
+  protected tiempoRestante = computed(() => {
+    const s = this.segundosRestantes();
+    if (s === null) return null;
+    const min = String(Math.floor(s / 60)).padStart(2, '0');
+    const seg = String(s % 60).padStart(2, '0');
+    return `${min}:${seg}`;
+  });
+  protected vencida = computed(() => {
+    const estado = this.detalle()?.estado;
+    return estado === 'Anulado' || (estado === 'Reservado' && this.segundosRestantes() === 0);
+  });
+  private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     this.boletoService.obtener(Number(id)).subscribe({
       next: (data) => {
         this.detalle.set(data);
+        if (data.estado === 'Reservado' && data.reservadoHasta) {
+          const hasta = data.reservadoHasta;
+          this.actualizarContador(hasta);
+          this.timer = setInterval(() => {
+            this.actualizarContador(hasta);
+          }, 1000);
+        }
       },
       error: () => {
         this.error.set('La reserva no existe');
@@ -75,6 +95,8 @@ export class PagarReserva implements OnInit, OnDestroy {
     try {
       const pago = await firstValueFrom(this.boletoService.pagar(this.detalle()!.id, request));
       this.pago.set(pago);
+      clearInterval(this.timer);
+      this.segundosRestantes.set(null);
     } catch (err: any) {
       if (err.status === 409) {
         this.puedePagar.set(false);
@@ -86,5 +108,14 @@ export class PagarReserva implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.brick?.unmount();
+    clearInterval(this.timer);
+  }
+
+  private actualizarContador(hasta: string) {
+    const horaVencimiento = new Date(hasta).getTime();
+    const horaActual = Date.now();
+    const segRes = (horaVencimiento - horaActual) / 1000;
+    const redondeo = Math.floor(segRes);
+    this.segundosRestantes.set(Math.max(0, redondeo));
   }
 }

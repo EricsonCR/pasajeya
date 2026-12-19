@@ -33,6 +33,7 @@ public class BoletoService : IBoletoService
 
         return new DetalleBoletoDto(
             boleto.Id,
+            boleto.ViajeId,
             boleto.Estado,
             boleto.Viaje!.Ruta!.Origen!.Nombre,
             boleto.Viaje!.Ruta!.Destino!.Nombre,
