@@ -13,6 +13,9 @@
       <p><strong>DNI:</strong> {{ d.dni }}</p>
       <p><strong>Precio:</strong> {{ d.precio | currency: 'PEN' : 'S/ ' }}</p>
       <p><strong>Paga antes de:</strong> {{ d.reservadoHasta | date: 'dd/MM/yyyy HH:mm' }}</p>
+      @if (tiempoRestante()) {
+        <p><strong>Tiempo restante:</strong> {{ tiempoRestante() }}</p>
+      }
     </section>
     @if (errorPago(); as msg) {
       <p class="error aviso">{{ msg }}</p>

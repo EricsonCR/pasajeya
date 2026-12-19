@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BoletoService } from '../../services/boleto.service';
 import { DetalleBoleto } from '../../models/detalle-boleto';
@@ -28,6 +28,13 @@ export class PagarReserva implements OnInit, OnDestroy {
   protected errorPago = signal<string | null>(null);
   protected puedePagar = signal<boolean>(true);
   protected segundosRestantes = signal<number | null>(null);
+  protected tiempoRestante = computed(() => {
+    const s = this.segundosRestantes();
+    if (s === null) return null;
+    const min = String(Math.floor(s / 60)).padStart(2, '0');
+    const seg = String(s % 60).padStart(2, '0');
+    return `${min}:${seg}`;
+  });
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
