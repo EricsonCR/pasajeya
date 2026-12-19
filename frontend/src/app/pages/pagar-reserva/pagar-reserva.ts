@@ -27,12 +27,21 @@ export class PagarReserva implements OnInit, OnDestroy {
   protected pago = signal<Pago | null>(null);
   protected errorPago = signal<string | null>(null);
   protected puedePagar = signal<boolean>(true);
+  protected segundosRestantes = signal<number | null>(null);
+  private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     this.boletoService.obtener(Number(id)).subscribe({
       next: (data) => {
         this.detalle.set(data);
+        if (data.estado === 'Reservado' && data.reservadoHasta) {
+          const hasta = data.reservadoHasta;
+          this.actualizarContador(hasta);
+          this.timer = setInterval(() => {
+            this.actualizarContador(hasta);
+          }, 1000);
+        }
       },
       error: () => {
         this.error.set('La reserva no existe');
@@ -86,5 +95,14 @@ export class PagarReserva implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.brick?.unmount();
+    clearInterval(this.timer);
+  }
+
+  private actualizarContador(hasta: string) {
+    const horaVencimiento = new Date(hasta).getTime();
+    const horaActual = Date.now();
+    const segRes = (horaVencimiento - horaActual) / 1000;
+    const redondeo = Math.floor(segRes);
+    this.segundosRestantes.set(Math.max(0, redondeo));
   }
 }
