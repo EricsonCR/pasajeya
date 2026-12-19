@@ -4,6 +4,7 @@ namespace PasajeYa.Application.Dtos;
 
 public record DetalleBoletoDto(
     int Id,
+    int ViajeId,
     EstadoBoleto Estado,
     string Origen,
     string Destino,
