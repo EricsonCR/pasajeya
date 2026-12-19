@@ -13,7 +13,7 @@
       <p><strong>DNI:</strong> {{ d.dni }}</p>
       <p><strong>Precio:</strong> {{ d.precio | currency: 'PEN' : 'S/ ' }}</p>
       <p><strong>Paga antes de:</strong> {{ d.reservadoHasta | date: 'dd/MM/yyyy HH:mm' }}</p>
-      @if (tiempoRestante()) {
+      @if (tiempoRestante() && !vencida()) {
         <p><strong>Tiempo restante:</strong> {{ tiempoRestante() }}</p>
       }
     </section>
@@ -23,6 +23,12 @@
     @if (pago(); as p) {
       <p class="exito"><strong>Pago aprobado.</strong> N.º de operación: {{ p.numeroOperacion }}</p>
       <a class="boton" [routerLink]="['/boletos', d.id, 'comprobante']">Ver comprobante</a>
+    } @else if (d.estado === 'Pagado') {
+      <p class="exito">Este boleto ya fue pagado.</p>
+      <a class="boton" [routerLink]="['/boletos', d.id, 'comprobante']">Ver comprobante</a>
+    } @else if (vencida()) {
+      <p class="error aviso">Tu reserva venció.</p>
+      <a class="boton" [routerLink]="['/viajes', d.viajeId, 'asientos']">Elegir otro asiento</a>
     } @else if (puedePagar()) {
       <button (click)="abrirModal()">Pagar con tarjeta</button>
     }

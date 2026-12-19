@@ -35,6 +35,10 @@ export class PagarReserva implements OnInit, OnDestroy {
     const seg = String(s % 60).padStart(2, '0');
     return `${min}:${seg}`;
   });
+  protected vencida = computed(() => {
+    const estado = this.detalle()?.estado;
+    return estado === 'Anulado' || (estado === 'Reservado' && this.segundosRestantes() === 0);
+  });
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
@@ -91,6 +95,8 @@ export class PagarReserva implements OnInit, OnDestroy {
     try {
       const pago = await firstValueFrom(this.boletoService.pagar(this.detalle()!.id, request));
       this.pago.set(pago);
+      clearInterval(this.timer);
+      this.segundosRestantes.set(null);
     } catch (err: any) {
       if (err.status === 409) {
         this.puedePagar.set(false);
