@@ -197,6 +197,8 @@ public class BoletoService : IBoletoService
 
         if (string.IsNullOrWhiteSpace(request.CorreoPagador))
             errores["correoPagador"] = ["El correo del pagador es obligatorio."];
+        else if (!Regex.IsMatch(request.CorreoPagador, CorreoPatron))
+            errores["correoPagador"] = ["El correo del pagador no es válido."];
 
         if (string.IsNullOrWhiteSpace(request.ClaveIdempotencia))
             errores["claveIdempotencia"] = ["La clave de idempotencia es obligatoria."];
