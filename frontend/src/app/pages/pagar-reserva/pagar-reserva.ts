@@ -76,6 +76,11 @@ export class PagarReserva implements OnInit, OnDestroy {
     const mp = new MercadoPago(environment.mercadoPagoPublicKey, { locale: 'es-PE' });
     this.brick = await mp.bricks().create('cardPayment', 'cardPaymentBrick_container', {
       initialization: { amount: this.detalle()!.precio },
+      customization: {
+        paymentMethods: {
+          types: { excluded: ['debit_card'] },
+        },
+      },
       callbacks: {
         onReady: () => {},
         onSubmit: (formData: any) => this.enviarPago(formData),
