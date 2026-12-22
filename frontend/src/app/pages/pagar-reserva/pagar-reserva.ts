@@ -80,6 +80,7 @@ export class PagarReserva implements OnInit, OnDestroy {
         paymentMethods: {
           types: { excluded: ['debit_card'] },
         },
+        visual: { texts: { formTitle: 'Tarjeta de crédito' } },
       },
       callbacks: {
         onReady: () => {},
