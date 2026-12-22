@@ -123,5 +123,9 @@ export class PagarReserva implements OnInit, OnDestroy {
     const segRes = (horaVencimiento - horaActual) / 1000;
     const redondeo = Math.floor(segRes);
     this.segundosRestantes.set(Math.max(0, redondeo));
+    if (redondeo <= 0) {
+      clearInterval(this.timer);
+      this.cerrarModal();
+    }
   }
 }
