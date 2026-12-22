@@ -173,13 +173,22 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 }
 ```
 
-**Response 400:** datos inválidos (token, medio de pago, correo o clave vacíos, o cuotas menores a 1).
+**Response 400:** datos inválidos (token, medio de pago, correo o clave vacíos, correo sin formato válido, o cuotas menores a 1).
 ```json
 {
   "title": "One or more validation errors occurred.",
   "status": 400,
   "errors": {
     "token": ["El token es obligatorio."]
+  }
+}
+```
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "correoPagador": ["El correo del pagador no es válido."]
   }
 }
 ```

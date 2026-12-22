@@ -10,6 +10,7 @@ namespace PasajeYa.Application.Services;
 
 public class BoletoService : IBoletoService
 {
+    private const string CorreoPatron = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
     private readonly IBoletoRepository _boletoRepository;
     private readonly IViajeRepository _viajeRepository;
     private readonly TimeProvider _timeProvider;
@@ -171,7 +172,7 @@ public class BoletoService : IBoletoService
 
         if (string.IsNullOrWhiteSpace(request.Correo))
             errores["correo"] = ["El correo es obligatorio."];
-        else if (!Regex.IsMatch(request.Correo, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+        else if (!Regex.IsMatch(request.Correo, CorreoPatron))
             errores["correo"] = ["El correo no es válido."];
 
         if (!string.IsNullOrWhiteSpace(request.Celular) &&
@@ -196,6 +197,8 @@ public class BoletoService : IBoletoService
 
         if (string.IsNullOrWhiteSpace(request.CorreoPagador))
             errores["correoPagador"] = ["El correo del pagador es obligatorio."];
+        else if (!Regex.IsMatch(request.CorreoPagador, CorreoPatron))
+            errores["correoPagador"] = ["El correo del pagador no es válido."];
 
         if (string.IsNullOrWhiteSpace(request.ClaveIdempotencia))
             errores["claveIdempotencia"] = ["La clave de idempotencia es obligatoria."];

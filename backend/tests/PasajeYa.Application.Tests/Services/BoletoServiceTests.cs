@@ -314,6 +314,21 @@ public class BoletoServiceTests
     }
 
     [Fact]
+    public async Task PagarAsync_CorreoInvalido_LanzaErrorEnCorreoPagador()
+    {
+        // Arrange
+        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        var request = _pagoValido with { CorreoPagador = "juan" };
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.PagarAsync(120, request));
+
+        // Assert
+        Assert.Equal("El correo del pagador no es válido.", ex.Errores["correoPagador"][0]);
+        await _pasarelaPago.DidNotReceive().CobrarAsync(Arg.Any<SolicitudCobro>());
+    }
+
+    [Fact]
     public async Task PagarAsync_BoletoNoExiste_LanzaNoEncontrado()
     {
         // Arrange
