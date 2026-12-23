@@ -133,6 +133,7 @@ export class PagarReserva implements OnInit, OnDestroy {
     if (redondeo <= 0) {
       clearInterval(this.timer);
       this.cerrarModal();
+      this.errorPago.set(null);
     }
   }
 }
