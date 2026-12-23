@@ -11,8 +11,8 @@ y que la empresa de buses administre su operación desde un solo lugar.
 | **Administrador** | Gestiona ciudades, rutas, buses y viajes, y revisa los boletos vendidos y reservados. |
 
 ## Alcance
-- Los pagos usan una pasarela en modo de pruebas: se simulan con tarjetas y billeteras
-  de prueba (por ejemplo, Yape), sin dinero real.
+- Los pagos usan una pasarela en modo de pruebas: se simulan con tarjeta de crédito
+  de prueba, sin dinero real. Yape queda para más adelante.
 - La analítica de ventas y la predicción de demanda quedan para una etapa posterior.
 
 ## Reglas de negocio
@@ -36,6 +36,15 @@ y que la empresa de buses administre su operación desde un solo lugar.
 - Un asiento no puede tener dos reservas vigentes: si otro pasajero lo tomó primero, se avisa y se debe elegir otro.
 - Solo se puede reservar en viajes que aún no salen (a la hora de salida ya no se puede).
 
+**Pago**
+- Se paga solo con tarjeta de crédito.
+- El monto es el precio del viaje.
+- Solo se puede pagar una reserva vigente.
+- Un boleto pagado no se puede volver a pagar.
+- Si el pago es rechazado, el boleto sigue reservado y se puede reintentar mientras la reserva siga vigente.
+- Repetir la misma clave de idempotencia no cobra dos veces.
+- El comprobante solo existe para boletos pagados.
+
 ## Historias de usuario
 Detalle en GitHub Issues.
 
@@ -44,3 +53,7 @@ Detalle en GitHub Issues.
 | E1 Búsqueda (#1) | HU-01 Buscar viajes por origen, destino y fecha | #2 |
 | E2 Compra (#6) | HU-02 Ver asientos de un viaje y elegir uno | #7 |
 | E2 Compra (#6) | HU-03 Reservar un asiento | #9 |
+| E2 Compra (#6) | HU-04 Pagar con tarjeta | #17 |
+| E2 Compra (#6) | HU-05 Ver comprobante de pago | #18 |
+| E2 Compra (#6) | HU-06 Manejar pagos fallidos | #19 |
+| E2 Compra (#6) | HU-07 Ver el tiempo restante de mi reserva | #31 |
