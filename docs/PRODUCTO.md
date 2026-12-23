@@ -11,8 +11,8 @@ y que la empresa de buses administre su operación desde un solo lugar.
 | **Administrador** | Gestiona ciudades, rutas, buses y viajes, y revisa los boletos vendidos y reservados. |
 
 ## Alcance
-- Los pagos usan una pasarela en modo de pruebas: se simulan con tarjetas y billeteras
-  de prueba (por ejemplo, Yape), sin dinero real.
+- Los pagos usan una pasarela en modo de pruebas: se simulan con tarjeta de crédito
+  de prueba, sin dinero real. Yape queda para más adelante.
 - La analítica de ventas y la predicción de demanda quedan para una etapa posterior.
 
 ## Reglas de negocio
