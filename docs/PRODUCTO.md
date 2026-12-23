@@ -36,6 +36,15 @@ y que la empresa de buses administre su operación desde un solo lugar.
 - Un asiento no puede tener dos reservas vigentes: si otro pasajero lo tomó primero, se avisa y se debe elegir otro.
 - Solo se puede reservar en viajes que aún no salen (a la hora de salida ya no se puede).
 
+**Pago**
+- Se paga solo con tarjeta de crédito.
+- El monto es el precio del viaje.
+- Solo se puede pagar una reserva vigente.
+- Un boleto pagado no se puede volver a pagar.
+- Si el pago es rechazado, el boleto sigue reservado y se puede reintentar mientras la reserva siga vigente.
+- Repetir la misma clave de idempotencia no cobra dos veces.
+- El comprobante solo existe para boletos pagados.
+
 ## Historias de usuario
 Detalle en GitHub Issues.
 
