@@ -12,7 +12,9 @@
       <p><strong>Pasajero:</strong> {{ d.nombres }} {{ d.apellidos }}</p>
       <p><strong>DNI:</strong> {{ d.dni }}</p>
       <p><strong>Precio:</strong> {{ d.precio | currency: 'PEN' : 'S/ ' }}</p>
-      <p><strong>Paga antes de:</strong> {{ d.reservadoHasta | date: 'dd/MM/yyyy HH:mm' }}</p>
+      @if (d.estado === 'Reservado' && !vencida() && !pago()) {
+        <p><strong>Paga antes de:</strong> {{ d.reservadoHasta | date: 'dd/MM/yyyy HH:mm' }}</p>
+      }
       @if (tiempoRestante() && !vencida()) {
         <p><strong>Tiempo restante:</strong> {{ tiempoRestante() }}</p>
       }
