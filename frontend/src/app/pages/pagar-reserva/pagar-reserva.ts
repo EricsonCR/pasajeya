@@ -106,8 +106,15 @@ export class PagarReserva implements OnInit, OnDestroy {
     } catch (err: any) {
       if (err.status === 409) {
         this.puedePagar.set(false);
+        const detalle = await firstValueFrom(this.boletoService.obtener(this.detalle()!.id));
+        this.detalle.set(detalle);
+        if (detalle.estado === 'Pagado') {
+          clearInterval(this.timer);
+          this.segundosRestantes.set(null);
+        }
+      } else {
+        this.errorPago.set(err.error?.detail ?? 'No se pudo procesar el pago, intenta otra vez');
       }
-      this.errorPago.set(err.error?.detail ?? 'No se pudo procesar el pago, intenta otra vez');
     }
     this.cerrarModal();
   }
