@@ -446,4 +446,44 @@ public class BoletoServiceTests
         Assert.Equal("Tu reserva venció, elige el asiento otra vez", ex.Message);
         await _pasarelaPago.DidNotReceive().CobrarAsync(Arg.Any<SolicitudCobro>());
     }
+
+    [Fact]
+    public async Task PagarAsync_DosPagosALaVez_CobraUnaSolaVez()
+    {
+        // Arrange
+        var cobroPendiente = new TaskCompletionSource<ResultadoCobro>();
+        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ApartarParaPagoAsync(120, Ahora).Returns(true, false);
+        _pasarelaPago.CobrarAsync(Arg.Any<SolicitudCobro>()).Returns(cobroPendiente.Task);
+
+        // Act
+        var primero = _boletoService.PagarAsync(120, _pagoValido);
+        var segundo = _boletoService.PagarAsync(120, _pagoValido);
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => segundo);
+        cobroPendiente.SetResult(new ResultadoCobro(true, "PAY01"));
+        var resultado = await primero;
+
+        // Assert
+        Assert.Equal("Ya hay un pago en proceso para este boleto", ex.Message);
+        Assert.Equal(EstadoBoleto.Pagado, resultado.Estado);
+        await _pasarelaPago.Received(1).CobrarAsync(Arg.Any<SolicitudCobro>());
+    }
+
+    [Fact]
+    public async Task PagarAsync_PagoEnProceso_LanzaConflictoYNoCobra()
+    {
+        // Arrange
+        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ApartarParaPagoAsync(120, Ahora).Returns(false);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+
+        // Assert
+        Assert.Equal(409, ex.StatusCode);
+        Assert.Equal("Ya hay un pago en proceso para este boleto", ex.Message);
+        await _pasarelaPago.DidNotReceive().CobrarAsync(Arg.Any<SolicitudCobro>());
+        await _boletoRepository.DidNotReceive().RegistrarPagoAsync(Arg.Any<Boleto>(), Arg.Any<Pago>());
+        await _boletoRepository.DidNotReceive().RegistrarPagoRechazadoAsync(Arg.Any<Pago>());
+    }
 }
