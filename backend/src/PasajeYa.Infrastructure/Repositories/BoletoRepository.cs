@@ -50,6 +50,10 @@ public class BoletoRepository : IBoletoRepository
     {
         _context.Pagos.Add(pago);
         await _context.SaveChangesAsync();
+
+        await _context.Boletos
+            .Where(b => b.Id == pago.BoletoId)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.PagoEnProcesoHasta, (DateTime?)null));
     }
 
     public async Task ReservarAsync(Boleto boletoNuevo, Boleto? boletoVencido)
