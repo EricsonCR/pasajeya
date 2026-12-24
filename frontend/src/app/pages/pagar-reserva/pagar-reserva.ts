@@ -111,6 +111,9 @@ export class PagarReserva implements OnInit, OnDestroy {
         if (detalle.estado === 'Pagado') {
           clearInterval(this.timer);
           this.segundosRestantes.set(null);
+        } else if (detalle.estado === 'Reservado') {
+          this.errorPago.set(err.error?.detail ?? 'No se pudo procesar el pago, intenta otra vez');
+          this.puedePagar.set(true);
         }
       } else {
         this.errorPago.set(err.error?.detail ?? 'No se pudo procesar el pago, intenta otra vez');
