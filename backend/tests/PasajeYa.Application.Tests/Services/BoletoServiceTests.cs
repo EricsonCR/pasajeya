@@ -23,6 +23,7 @@ public class BoletoServiceTests
     public BoletoServiceTests()
     {
         _viajeRepository.ObtenerPorIdAsync(Arg.Any<int>()).Returns((Viaje?)null);
+        _boletoRepository.ApartarParaPagoAsync(Arg.Any<int>(), Arg.Any<DateTime>()).Returns(true);
         _boletoService = new BoletoService(_boletoRepository, _viajeRepository, _reloj, _pasarelaPago);
     }
 
