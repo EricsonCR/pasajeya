@@ -8,4 +8,5 @@ public interface IBoletoRepository
     Task<Boleto?> ObtenerPorIdAsync(int boletoId);
     Task RegistrarPagoAsync(Boleto boleto, Pago pago);
     Task RegistrarPagoRechazadoAsync(Pago pago);
+    Task<bool> ApartarParaPagoAsync(int boletoId, DateTime ahora);
 }
