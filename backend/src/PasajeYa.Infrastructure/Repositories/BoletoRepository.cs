@@ -16,6 +16,16 @@ public class BoletoRepository : IBoletoRepository
         _context = context;
     }
 
+    public async Task<bool> ApartarParaPagoAsync(int boletoId, DateTime ahora)
+    {
+        var filas = await _context.Boletos
+            .Where(b => b.Id == boletoId
+                && b.Estado == EstadoBoleto.Reservado
+                && (b.PagoEnProcesoHasta == null || b.PagoEnProcesoHasta < ahora))
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.PagoEnProcesoHasta, ahora.AddMinutes(2)));
+        return filas > 0;
+    }
+
     public async Task<Boleto?> ObtenerPorIdAsync(int boletoId)
     {
         var boleto = await _context.Boletos
@@ -40,6 +50,10 @@ public class BoletoRepository : IBoletoRepository
     {
         _context.Pagos.Add(pago);
         await _context.SaveChangesAsync();
+
+        await _context.Boletos
+            .Where(b => b.Id == pago.BoletoId)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.PagoEnProcesoHasta, (DateTime?)null));
     }
 
     public async Task ReservarAsync(Boleto boletoNuevo, Boleto? boletoVencido)

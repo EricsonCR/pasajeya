@@ -14,6 +14,7 @@ public class Boleto
     public string Correo { get; set; } = string.Empty;
     public string? Celular { get; set; }
     public DateTime? ReservadoHasta { get; set; }
+    public DateTime? PagoEnProcesoHasta { get; set; }
     public Viaje? Viaje { get; set; }
     public ICollection<Pago> Pagos { get; set; } = [];
 

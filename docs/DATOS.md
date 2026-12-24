@@ -60,6 +60,7 @@ Base de datos SQL Server, creada con migraciones de EF Core. Configuración de c
 | Correo | nvarchar(150) | |
 | Celular | nvarchar(9) | Opcional |
 | ReservadoHasta | datetime2 | Opcional. Hora límite para pagar |
+| PagoEnProcesoHasta | datetime2 | Opcional. Mientras no pase esta hora, no se acepta otro pago del boleto. Dura 2 minutos y se borra si el pago es rechazado |
 
 **Índice único filtrado:** (ViajeId, NumeroAsiento) solo para Estado `Reservado` o `Pagado`. Evita dos boletos activos en el mismo asiento.
 

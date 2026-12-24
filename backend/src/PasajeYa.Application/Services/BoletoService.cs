@@ -80,6 +80,10 @@ public class BoletoService : IBoletoService
             request.ClaveIdempotencia
         );
 
+        var apartado = await _boletoRepository.ApartarParaPagoAsync(boletoId, ahora);
+        if (!apartado)
+            throw new ConflictoException("Ya hay un pago en proceso para este boleto");
+
         var resultado = await _pasarelaPago.CobrarAsync(solicitudCobro);
 
         var pago = new Pago
