@@ -203,7 +203,7 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 { "status": 404, "detail": "El boleto 99999 no existe" }
 ```
 
-**Response 409:** la reserva venció. También ocurre si el boleto ya fue pagado, con `detail`: "Este boleto ya fue pagado".
+**Response 409:** la reserva venció. También ocurre si el boleto ya fue pagado, con `detail`: "Este boleto ya fue pagado", o si hay otro pago del mismo boleto en curso, con `detail`: "Ya hay un pago en proceso para este boleto".
 ```json
 { "status": 409, "detail": "Tu reserva venció, elige el asiento otra vez" }
 ```
