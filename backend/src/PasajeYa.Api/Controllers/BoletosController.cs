@@ -35,4 +35,11 @@ public class BoletosController : ControllerBase
         var pago = await _boletoService.PagarAsync(id, request);
         return Ok(pago);
     }
+
+    [HttpPost("{id:int}/renovacion")]
+    public async Task<ActionResult<BoletoDto>> Renovar([FromRoute] int id)
+    {
+        var boleto = await _boletoService.RenovarAsync(id);
+        return StatusCode(StatusCodes.Status201Created, boleto);
+    }
 }

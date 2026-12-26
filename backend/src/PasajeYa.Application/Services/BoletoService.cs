@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using PasajeYa.Application.Dtos;
 using PasajeYa.Application.Exceptions;
@@ -159,6 +158,60 @@ public class BoletoService : IBoletoService
             boletoNuevo.ReservadoHasta
         );
 
+    }
+
+    public async Task<BoletoDto> RenovarAsync(int boletoId)
+    {
+        var errores = new Dictionary<string, string[]>();
+        var ahora = _timeProvider.GetLocalNow().DateTime;
+        var boleto = await _boletoRepository.ObtenerPorIdAsync(boletoId);
+        if (boleto is null)
+            throw new NoEncontradoException($"El boleto {boletoId} no existe");
+
+        if (boleto.Estado == EstadoBoleto.Pagado)
+            throw new ConflictoException("Este boleto ya fue pagado");
+
+        if (boleto.EstadoActivo(ahora))
+            throw new ConflictoException("Tu reserva sigue vigente");
+
+        if (boleto.PagoEnProcesoHasta > ahora)
+            throw new ConflictoException("Ya hay un pago en proceso para este boleto");
+
+        var viaje = await _viajeRepository.ObtenerPorIdAsync(boleto.ViajeId);
+        if (viaje!.Salida <= ahora)
+            errores["viajeId"] = ["El viaje ya salió, no se puede renovar."];
+
+        if (viaje.AsientoOcupado(boleto.NumeroAsiento, ahora))
+            throw new ConflictoException("El asiento ya fue reservado");
+
+        if (errores.Count > 0)
+            throw new ValidacionException("Error al validar datos de renovación", errores);
+
+        var boletoVencido = viaje.Boletos
+            .FirstOrDefault(b => b.NumeroAsiento == boleto.NumeroAsiento && b.Estado == EstadoBoleto.Reservado);
+
+        var boletoNuevo = new Boleto
+        {
+            ViajeId = boleto.ViajeId,
+            NumeroAsiento = boleto.NumeroAsiento,
+            Estado = EstadoBoleto.Reservado,
+            Dni = boleto.Dni,
+            Nombres = boleto.Nombres,
+            Apellidos = boleto.Apellidos,
+            Correo = boleto.Correo,
+            Celular = boleto.Celular,
+            ReservadoHasta = ahora.AddMinutes(15)
+        };
+
+        await _boletoRepository.ReservarAsync(boletoNuevo, boletoVencido);
+
+        return new BoletoDto(
+            boletoNuevo.Id,
+            boletoNuevo.ViajeId,
+            boletoNuevo.NumeroAsiento,
+            boletoNuevo.Estado,
+            boletoNuevo.ReservadoHasta
+        );
     }
 
     private Dictionary<string, string[]> Validar(ReservarBoletoRequest request)

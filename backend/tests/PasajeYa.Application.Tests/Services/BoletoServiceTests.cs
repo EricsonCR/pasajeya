@@ -486,4 +486,134 @@ public class BoletoServiceTests
         await _boletoRepository.DidNotReceive().RegistrarPagoAsync(Arg.Any<Boleto>(), Arg.Any<Pago>());
         await _boletoRepository.DidNotReceive().RegistrarPagoRechazadoAsync(Arg.Any<Pago>());
     }
+
+    // ===== RenovarAsync (HU-08) =====
+
+    private Boleto BoletoVencido() => new()
+    {
+        Id = 120,
+        ViajeId = 1,
+        NumeroAsiento = 5,
+        Estado = EstadoBoleto.Reservado,
+        Dni = "46348500",
+        Nombres = "Ericson",
+        Apellidos = "Cruz",
+        Correo = "ericson@gmail.com",
+        Celular = "987654321",
+        ReservadoHasta = Ahora.AddMinutes(-1)
+    };
+
+    private void PrepararRenovacion(Boleto boleto, DateTime salida, params Boleto[] boletosDelViaje)
+    {
+        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+        _viajeRepository.ObtenerPorIdAsync(1).Returns(new Viaje { Id = 1, Salida = salida, Boletos = boletosDelViaje });
+    }
+
+    [Fact]
+    public async Task RenovarAsync_AsientoLibre_CreaReservaConLosMismosDatosYAnulaLaVencida()
+    {
+        // Arrange
+        var boleto = BoletoVencido();
+        PrepararRenovacion(boleto, Ahora.AddDays(1), boleto);
+
+        // Act
+        var resultado = await _boletoService.RenovarAsync(120);
+
+        // Assert
+        Assert.Equal(1, resultado.ViajeId);
+        Assert.Equal(5, resultado.NumeroAsiento);
+        Assert.Equal(EstadoBoleto.Reservado, resultado.Estado);
+        Assert.Equal(Ahora.AddMinutes(15), resultado.ReservadoHasta);
+        await _boletoRepository.Received(1).ReservarAsync(Arg.Is<Boleto>(b =>
+            b.Dni == boleto.Dni && b.Nombres == boleto.Nombres && b.Apellidos == boleto.Apellidos
+            && b.Correo == boleto.Correo && b.Celular == boleto.Celular), boleto);
+    }
+
+    [Fact]
+    public async Task RenovarAsync_ReservaVencidaDeOtraPersona_CopiaLosDatosPropiosYAnulaLaOtra()
+    {
+        // Arrange
+        var boleto = BoletoVencido();
+        boleto.Estado = EstadoBoleto.Anulado;
+        var deOtraPersona = BoletoVencido();
+        deOtraPersona.Id = 121;
+        deOtraPersona.Dni = "11111111";
+        PrepararRenovacion(boleto, Ahora.AddDays(1), boleto, deOtraPersona);
+
+        // Act
+        await _boletoService.RenovarAsync(120);
+
+        // Assert
+        await _boletoRepository.Received(1).ReservarAsync(Arg.Is<Boleto>(b => b.Dni == "46348500"), deOtraPersona);
+    }
+
+    [Fact]
+    public async Task RenovarAsync_AsientoTomado_LanzaConflicto()
+    {
+        // Arrange
+        var boleto = BoletoVencido();
+        boleto.Estado = EstadoBoleto.Anulado;
+        var deOtraPersona = BoletoVencido();
+        deOtraPersona.ReservadoHasta = Ahora.AddMinutes(10);
+        PrepararRenovacion(boleto, Ahora.AddDays(1), boleto, deOtraPersona);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.RenovarAsync(120));
+
+        // Assert
+        Assert.Equal("El asiento ya fue reservado", ex.Message);
+        await _boletoRepository.DidNotReceive().ReservarAsync(Arg.Any<Boleto>(), Arg.Any<Boleto?>());
+    }
+
+    [Theory]
+    [InlineData(-60)] // salió hace 1 hora
+    [InlineData(0)]   // sale justo ahora
+    public async Task RenovarAsync_ViajeYaSalio_LanzaErrorEnViajeId(int minutosDesdeAhora)
+    {
+        // Arrange
+        var boleto = BoletoVencido();
+        PrepararRenovacion(boleto, Ahora.AddMinutes(minutosDesdeAhora), boleto);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.RenovarAsync(120));
+
+        // Assert
+        Assert.Equal(["El viaje ya salió, no se puede renovar."], ex.Errores["viajeId"]);
+        await _boletoRepository.DidNotReceive().ReservarAsync(Arg.Any<Boleto>(), Arg.Any<Boleto?>());
+    }
+
+    [Theory]
+    [InlineData(EstadoBoleto.Pagado, -1, null, "Este boleto ya fue pagado")]
+    [InlineData(EstadoBoleto.Reservado, 10, null, "Tu reserva sigue vigente")]
+    [InlineData(EstadoBoleto.Reservado, -1, 1, "Ya hay un pago en proceso para este boleto")]
+    public async Task RenovarAsync_BoletoNoRenovable_LanzaConflicto(
+        EstadoBoleto estado, int minutosReserva, int? minutosPago, string mensaje)
+    {
+        // Arrange
+        var boleto = BoletoVencido();
+        boleto.Estado = estado;
+        boleto.ReservadoHasta = Ahora.AddMinutes(minutosReserva);
+        boleto.PagoEnProcesoHasta = minutosPago is null ? null : Ahora.AddMinutes(minutosPago.Value);
+        PrepararRenovacion(boleto, Ahora.AddDays(1), boleto);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.RenovarAsync(120));
+
+        // Assert
+        Assert.Equal(mensaje, ex.Message);
+        await _boletoRepository.DidNotReceive().ReservarAsync(Arg.Any<Boleto>(), Arg.Any<Boleto?>());
+    }
+
+    [Fact]
+    public async Task RenovarAsync_BoletoNoExiste_LanzaNoEncontrado()
+    {
+        // Arrange
+        _boletoRepository.ObtenerPorIdAsync(Arg.Any<int>()).Returns((Boleto?)null);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<NoEncontradoException>(() => _boletoService.RenovarAsync(99999));
+
+        // Assert
+        Assert.Equal("El boleto 99999 no existe", ex.Message);
+    }
 }
