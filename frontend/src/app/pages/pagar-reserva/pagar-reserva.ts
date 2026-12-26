@@ -76,6 +76,8 @@ export class PagarReserva implements OnInit, OnDestroy {
   private cargarBoleto(id: number) {
     this.puedePagar.set(true);
     this.errorPago.set(null);
+    clearInterval(this.timer);
+    this.segundosRestantes.set(null);
     this.boletoService.obtener(id).subscribe({
       next: (data) => {
         this.detalle.set(data);
