@@ -24,4 +24,8 @@ export class BoletoService {
   pagar(id: number, request: PagarBoletoRequest): Observable<Pago> {
     return this.http.post<Pago>(`${this.apiUrl}/boletos/${id}/pago`, request);
   }
+  
+  renovar(id: number): Observable<Boleto> {
+    return this.http.post<Boleto>(`${this.apiUrl}/boletos/${id}/renovacion`, null);
+  }
 }
