@@ -207,3 +207,41 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 ```json
 { "status": 409, "detail": "Tu reserva venció, elige el asiento otra vez" }
 ```
+
+## Renovar reserva
+
+**URL:** `POST /api/boletos/{id}/renovacion`
+
+Sin body. Crea una reserva nueva de 15 minutos con los datos de la reserva vencida, que pasa a `Anulado`.
+
+**Response 201:** reserva creada, con un `id` nuevo.
+```json
+{
+  "id": 121,
+  "viajeId": 10,
+  "numeroAsiento": 5,
+  "estado": "Reservado",
+  "reservadoHasta": "2026-10-27T10:45:00"
+}
+```
+
+**Response 400:** el viaje ya salió.
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "viajeId": ["El viaje ya salió, no se puede renovar."]
+  }
+}
+```
+
+**Response 404:** el boleto no existe.
+```json
+{ "status": 404, "detail": "El boleto 99999 no existe" }
+```
+
+**Response 409:** el asiento ya lo tomó otra persona. También ocurre si el boleto ya fue pagado, con `detail`: "Este boleto ya fue pagado", o si la reserva sigue vigente, con `detail`: "Tu reserva sigue vigente".
+```json
+{ "status": 409, "detail": "El asiento ya fue reservado" }
+```
