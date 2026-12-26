@@ -31,6 +31,7 @@
     } @else if (vencida()) {
       <p class="error aviso">Tu reserva venció.</p>
       <a class="boton" [routerLink]="['/viajes', d.viajeId, 'asientos']">Elegir otro asiento</a>
+      <button (click)="renovar(d.id)">Renovar reserva</button>
     } @else if (puedePagar()) {
       <button (click)="abrirModal()">Pagar con tarjeta</button>
     }

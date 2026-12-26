@@ -18,9 +18,30 @@
   }
 }
 
-// 3. Botón "Pagar con tarjeta": separado de la tarjeta de resumen
-.pantalla > button {
-  margin-top: 1rem;
+// 3. Tarjeta, avisos y botones: en columna, con el mismo espacio entre todos
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  // <a> y <button> con la misma letra, tamaño y texto centrado
+  > button,
+  > .boton {
+    font: inherit;
+    text-align: center;
+    padding: 0.6rem 1rem;
+  }
+
+  // "Elegir otro asiento" junto a "Renovar reserva": estilo secundario (solo borde)
+  > .boton:has(+ button) {
+    background-color: #fff;
+    color: var(--color-primario);
+    border: 1px solid var(--color-primario);
+
+    &:hover {
+      background-color: var(--color-fondo);
+    }
+  }
 }
 
 // 4. Fondo del modal: capa oscura fija que cubre toda la pantalla y centra la caja
@@ -50,7 +71,7 @@
 
 // 6. Mensaje "Pago aprobado": mismo formato que .aviso pero en verde
 .exito {
-  margin-top: 1rem;
+  margin: 0;
   background-color: #e8f5e9; // verde muy claro
   border-left: 4px solid #2e7d32;
   padding: 0.5rem 0.75rem;

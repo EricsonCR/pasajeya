@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BoletoService } from '../../services/boleto.service';
 import { DetalleBoleto } from '../../models/detalle-boleto';
 import { CurrencyPipe, DatePipe } from '@angular/common';
@@ -17,6 +17,7 @@ declare const MercadoPago: any;
   templateUrl: './pagar-reserva.html',
 })
 export class PagarReserva implements OnInit, OnDestroy {
+  private router = inject(Router);
   private route = inject(ActivatedRoute);
   private boletoService = inject(BoletoService);
   protected detalle = signal<DetalleBoleto | null>(null);
@@ -42,8 +43,40 @@ export class PagarReserva implements OnInit, OnDestroy {
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    this.boletoService.obtener(Number(id)).subscribe({
+    this.route.paramMap.subscribe((params) => {
+      this.cargarBoleto(Number(params.get('id')));
+    });
+  }
+
+  abrirModal() {
+    this.modalAbierto.set(true);
+    this.claveIdempotencia = crypto.randomUUID();
+    setTimeout(() => this.crearBrick());
+    this.errorPago.set(null);
+  }
+
+  cerrarModal() {
+    this.brick?.unmount();
+    this.modalAbierto.set(false);
+  }
+
+  async renovar(id: number) {
+    try {
+      const boleto = await firstValueFrom(this.boletoService.renovar(id));
+      this.router.navigate(['/boletos', boleto.id, 'pago']);
+    } catch (err: any) {
+      this.errorPago.set(
+        err.error?.errors?.viajeId?.[0] ??
+          err.error?.detail ??
+          'No se pudo renovar, intenta otra vez',
+      );
+    }
+  }
+
+  private cargarBoleto(id: number) {
+    this.puedePagar.set(true);
+    this.errorPago.set(null);
+    this.boletoService.obtener(id).subscribe({
       next: (data) => {
         this.detalle.set(data);
         if (data.estado === 'Reservado' && data.reservadoHasta) {
@@ -58,18 +91,6 @@ export class PagarReserva implements OnInit, OnDestroy {
         this.error.set('La reserva no existe');
       },
     });
-  }
-
-  abrirModal() {
-    this.modalAbierto.set(true);
-    this.claveIdempotencia = crypto.randomUUID();
-    setTimeout(() => this.crearBrick());
-    this.errorPago.set(null);
-  }
-
-  cerrarModal() {
-    this.brick?.unmount();
-    this.modalAbierto.set(false);
   }
 
   private async crearBrick() {
