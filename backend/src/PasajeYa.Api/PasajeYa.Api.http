@@ -9,9 +9,9 @@
 # @boletoId   → "id" que devuelve la reserva (request 4)
 # @token      → token de tarjeta del playground, titular APRO (vence en minutos)
 # @correo     → correo de tu usuario de prueba COMPRADOR de Mercado Pago
-@viajeId = 3
+@viajeId = 904
 @asiento = 10
-@boletoId = 1519
+@boletoId = 6028
 @token = PEGA_AQUI_EL_TOKEN
 @correo = COMPRADOR_DE_PRUEBA@testuser.com
 
@@ -56,3 +56,7 @@ Content-Type: application/json
   "correoPagador": "{{correo}}",
   "claveIdempotencia": "{{$guid}}"
 }
+
+### 7. Renovar una reserva vencida → 201 con un id nuevo
+# @boletoId debe ser una reserva sin pagar con más de 15 minutos (haz el request 4 y espera).
+POST {{ PasajeYa.Api_HostAddress}}/api/boletos/{{boletoId}}/renovacion
