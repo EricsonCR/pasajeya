@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using PasajeYa.Application.Dtos;
 using PasajeYa.Application.Exceptions;
@@ -174,6 +173,9 @@ public class BoletoService : IBoletoService
 
         if (boleto.EstadoActivo(ahora))
             throw new ConflictoException("Tu reserva sigue vigente");
+
+        if (boleto.PagoEnProcesoHasta > ahora)
+            throw new ConflictoException("Ya hay un pago en proceso para este boleto");
 
         var viaje = await _viajeRepository.ObtenerPorIdAsync(boleto.ViajeId);
         if (viaje!.Salida <= ahora)

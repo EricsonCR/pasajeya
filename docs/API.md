@@ -241,7 +241,7 @@ Sin body. Crea una reserva nueva de 15 minutos con los datos de la reserva venci
 { "status": 404, "detail": "El boleto 99999 no existe" }
 ```
 
-**Response 409:** el asiento ya lo tomó otra persona. También ocurre si el boleto ya fue pagado, con `detail`: "Este boleto ya fue pagado", o si la reserva sigue vigente, con `detail`: "Tu reserva sigue vigente".
+**Response 409:** el asiento ya lo tomó otra persona. También ocurre si el boleto ya fue pagado, con `detail`: "Este boleto ya fue pagado", si la reserva sigue vigente, con `detail`: "Tu reserva sigue vigente", o si hay un pago en curso, con `detail`: "Ya hay un pago en proceso para este boleto".
 ```json
 { "status": 409, "detail": "El asiento ya fue reservado" }
 ```
