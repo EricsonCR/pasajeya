@@ -28,6 +28,7 @@ export class PagarReserva implements OnInit, OnDestroy {
   protected pago = signal<Pago | null>(null);
   protected errorPago = signal<string | null>(null);
   protected puedePagar = signal<boolean>(true);
+  protected renovando = signal<boolean>(false);
   protected segundosRestantes = signal<number | null>(null);
   protected tiempoRestante = computed(() => {
     const s = this.segundosRestantes();
@@ -61,15 +62,18 @@ export class PagarReserva implements OnInit, OnDestroy {
   }
 
   async renovar(id: number) {
+    this.renovando.set(true);
     try {
       const boleto = await firstValueFrom(this.boletoService.renovar(id));
-      this.router.navigate(['/boletos', boleto.id, 'pago']);
+      await this.router.navigate(['/boletos', boleto.id, 'pago']);
     } catch (err: any) {
       this.errorPago.set(
         err.error?.errors?.viajeId?.[0] ??
           err.error?.detail ??
           'No se pudo renovar, intenta otra vez',
       );
+    } finally{
+      this.renovando.set(false);
     }
   }
 
