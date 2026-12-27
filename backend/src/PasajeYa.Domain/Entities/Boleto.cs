@@ -5,6 +5,7 @@ namespace PasajeYa.Domain.Entities;
 public class Boleto
 {
     public int Id { get; set; }
+    public Guid Codigo { get; set; } = Guid.NewGuid();
     public int ViajeId { get; set; }
     public int NumeroAsiento { get; set; }
     public EstadoBoleto Estado { get; set; }

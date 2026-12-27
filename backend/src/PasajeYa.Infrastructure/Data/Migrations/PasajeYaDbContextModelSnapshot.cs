@@ -39,6 +39,11 @@ namespace PasajeYa.Infrastructure.Data.Migrations
                         .HasMaxLength(9)
                         .HasColumnType("nvarchar(9)");
 
+                    b.Property<Guid>("Codigo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<string>("Correo")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -73,6 +78,9 @@ namespace PasajeYa.Infrastructure.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
 
                     b.HasIndex("ViajeId", "NumeroAsiento")
                         .IsUnique()

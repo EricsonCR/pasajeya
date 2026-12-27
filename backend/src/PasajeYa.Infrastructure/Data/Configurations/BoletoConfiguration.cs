@@ -41,6 +41,14 @@ public class BoletoConfiguration : IEntityTypeConfiguration<Boleto>
             .HasMaxLength(9);
 
         builder
+            .HasIndex(b => b.Codigo)
+            .IsUnique();
+
+        builder
+            .Property(b => b.Codigo)
+            .HasDefaultValueSql("NEWID()");
+
+        builder
             .HasIndex(b => new { b.ViajeId, b.NumeroAsiento })
             .IsUnique()
             .HasFilter("[Estado] IN ('Reservado','Pagado')");
