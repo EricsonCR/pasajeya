@@ -1,17 +1,20 @@
 @PasajeYa.Api_HostAddress = http://localhost:5178
 
 # Un request por endpoint (caso exitoso), en el orden del flujo de compra.
-# Los casos de error se cubren con pruebas unitarias (docs/TECNICO.md → Pruebas).
+# Los casos de error se cubren con pruebas unitarias (docs/TECNICO.md → Pruebas),
+# salvo los 404 del final, que comprueban que un boleto solo se abre con su código.
 #
 # Antes de ejecutar, actualiza las variables siguiendo el flujo:
 # @viajeId    → "id" de un viaje que aún no sale (request 2)
 # @asiento    → un asiento libre del mapa (request 3)
-# @boletoId   → "id" que devuelve la reserva (request 4)
+# @asiento2   → otro asiento libre (request 4b)
+# @codigo     → "codigo" que devuelve la reserva (request 4)
 # @token      → token de tarjeta del playground, titular APRO (vence en minutos)
 # @correo     → correo de tu usuario de prueba COMPRADOR de Mercado Pago
-@viajeId = 904
+@viajeId = 906
 @asiento = 10
-@boletoId = 6028
+@asiento2 = 11
+@codigo = PEGA_AQUI_EL_CODIGO
 @token = PEGA_AQUI_EL_TOKEN
 @correo = COMPRADOR_DE_PRUEBA@testuser.com
 
@@ -20,7 +23,7 @@ GET {{ PasajeYa.Api_HostAddress}}/api/ciudades
 Accept: application/json
 
 ### 2. Buscar viajes Lima → Arequipa para mañana → 200
-GET {{ PasajeYa.Api_HostAddress}}/api/viajes?origen=1&destino=2&fecha={{$localDatetime 'YYYY-MM-DD' 1 d}}
+GET {{ PasajeYa.Api_HostAddress}}/api/viajes?origen=1&destino=2&fecha={{$localDatetime 'YYYY-MM-DD' 0 d}}
 Accept: application/json
 
 ### 3. Ver el mapa de asientos de un viaje → 200
@@ -41,12 +44,25 @@ Content-Type: application/json
   "celular": "987654321"
 }
 
+### 4b. Reservar otro asiento → 201 con un "codigo" distinto al anterior
+POST {{ PasajeYa.Api_HostAddress}}/api/boletos
+Content-Type: application/json
+
+{
+  "viajeId": {{viajeId}},
+  "numeroAsiento": {{asiento2}},
+  "dni": "87654321",
+  "nombres": "Luis",
+  "apellidos": "Rojas Díaz",
+  "correo": "luis@mail.com"
+}
+
 ### 5. Ver un boleto (reserva o comprobante) → 200
-GET {{ PasajeYa.Api_HostAddress}}/api/boletos/{{boletoId}}
+GET {{ PasajeYa.Api_HostAddress}}/api/boletos/{{codigo}}
 Accept: application/json
 
 ### 6. Pagar con tarjeta → 200 con estado "Pagado" y numeroOperacion
-POST {{ PasajeYa.Api_HostAddress}}/api/boletos/{{boletoId}}/pago
+POST {{ PasajeYa.Api_HostAddress}}/api/boletos/{{codigo}}/pago
 Content-Type: application/json
 
 {
@@ -57,6 +73,23 @@ Content-Type: application/json
   "claveIdempotencia": "{{$guid}}"
 }
 
-### 7. Renovar una reserva vencida → 201 con un id nuevo
-# @boletoId debe ser una reserva sin pagar con más de 15 minutos (haz el request 4 y espera).
-POST {{ PasajeYa.Api_HostAddress}}/api/boletos/{{boletoId}}/renovacion
+### 7. Renovar una reserva vencida → 201 con un codigo nuevo
+# @codigo debe ser una reserva sin pagar con más de 15 minutos (haz el request 4 y espera).
+POST {{ PasajeYa.Api_HostAddress}}/api/boletos/{{codigo}}/renovacion
+
+### 8. Ver con el id antiguo → 404
+GET {{ PasajeYa.Api_HostAddress}}/api/boletos/6028
+Accept: application/json
+
+### 9. Pagar con el id antiguo → 404
+POST {{ PasajeYa.Api_HostAddress}}/api/boletos/6028/pago
+Content-Type: application/json
+
+{}
+
+### 10. Renovar con el id antiguo → 404
+POST {{ PasajeYa.Api_HostAddress}}/api/boletos/6028/renovacion
+
+### 11. Ver un código que no existe → 404 "El boleto no existe"
+GET {{ PasajeYa.Api_HostAddress}}/api/boletos/00000000-0000-0000-0000-000000000000
+Accept: application/json
