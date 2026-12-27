@@ -24,6 +24,7 @@ Capas del backend, organización del frontend y estructura del repositorio en el
 | Idempotencia | `claveIdempotencia` nueva en cada intento (al abrir el formulario), enviada a Mercado Pago como header `X-Idempotency-Key`: si la misma petición se repite no hay doble cobro, y después de un rechazo se puede reintentar. |
 | CORS | Orígenes en `appsettings` (`Cors:OrigenesPermitidos`): se cambian sin tocar código. |
 | Frontend | Angular 22 + SCSS, sin SSR, Reactive Forms y signals; siempre se importa el `environment` base. |
+| CI | GitHub Actions en cada PR hacia `main`, con trabajos separados para backend (compilar y probar) y frontend (compilar): no se fusiona código sin revisar. |
 
 ## Modelo de datos y API
 - Tablas, campos y reglas de la base de datos: [DATOS.md](DATOS.md)
