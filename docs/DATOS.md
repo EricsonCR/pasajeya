@@ -51,6 +51,7 @@ Base de datos SQL Server, creada con migraciones de EF Core. Configuración de c
 | Campo | Tipo | Notas |
 |---|---|---|
 | Id | int | PK |
+| Codigo | uniqueidentifier | Único. GUID v4 que identifica al boleto en la API, en lugar del Id |
 | ViajeId | int | FK → Viaje |
 | NumeroAsiento | int | 1 a la capacidad del bus |
 | Estado | nvarchar(20) | Reservado, Pagado o Anulado |

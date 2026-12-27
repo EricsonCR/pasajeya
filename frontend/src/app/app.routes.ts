@@ -7,6 +7,6 @@ import { Comprobante } from './pages/comprobante/comprobante';
 export const routes: Routes = [
   { path: '', component: BuscarViajes },
   { path: 'viajes/:id/asientos', component: ElegirAsiento },
-  { path: 'boletos/:id/pago', component: PagarReserva },
-  { path: 'boletos/:id/comprobante', component: Comprobante },
+  { path: 'boletos/:codigo/pago', component: PagarReserva },
+  { path: 'boletos/:codigo/comprobante', component: Comprobante },
 ];

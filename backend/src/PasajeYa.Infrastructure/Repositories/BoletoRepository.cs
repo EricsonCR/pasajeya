@@ -26,14 +26,14 @@ public class BoletoRepository : IBoletoRepository
         return filas > 0;
     }
 
-    public async Task<Boleto?> ObtenerPorIdAsync(int boletoId)
+    public async Task<Boleto?> ObtenerPorCodigoAsync(Guid codigo)
     {
         var boleto = await _context.Boletos
                .AsNoTracking()
                .Include(b => b.Viaje).ThenInclude(v => v!.Ruta).ThenInclude(r => r!.Origen)
                .Include(b => b.Viaje).ThenInclude(v => v!.Ruta).ThenInclude(r => r!.Destino)
                .Include(b => b.Pagos)
-               .FirstOrDefaultAsync(x => x.Id == boletoId);
+               .FirstOrDefaultAsync(x => x.Codigo == codigo);
 
         return boleto;
     }

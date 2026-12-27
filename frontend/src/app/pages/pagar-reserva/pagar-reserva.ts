@@ -45,7 +45,7 @@ export class PagarReserva implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      this.cargarBoleto(Number(params.get('id')));
+      this.cargarBoleto(params.get('codigo')!);
     });
   }
 
@@ -61,11 +61,11 @@ export class PagarReserva implements OnInit, OnDestroy {
     this.modalAbierto.set(false);
   }
 
-  async renovar(id: number) {
+  async renovar(codigo: string) {
     this.renovando.set(true);
     try {
-      const boleto = await firstValueFrom(this.boletoService.renovar(id));
-      await this.router.navigate(['/boletos', boleto.id, 'pago']);
+      const boleto = await firstValueFrom(this.boletoService.renovar(codigo));
+      await this.router.navigate(['/boletos', boleto.codigo, 'pago']);
     } catch (err: any) {
       this.errorPago.set(
         err.error?.errors?.viajeId?.[0] ??
@@ -77,12 +77,12 @@ export class PagarReserva implements OnInit, OnDestroy {
     }
   }
 
-  private cargarBoleto(id: number) {
+  private cargarBoleto(codigo: string) {
     this.puedePagar.set(true);
     this.errorPago.set(null);
     clearInterval(this.timer);
     this.segundosRestantes.set(null);
-    this.boletoService.obtener(id).subscribe({
+    this.boletoService.obtener(codigo).subscribe({
       next: (data) => {
         this.detalle.set(data);
         if (data.estado === 'Reservado' && data.reservadoHasta) {
@@ -126,7 +126,7 @@ export class PagarReserva implements OnInit, OnDestroy {
       claveIdempotencia: this.claveIdempotencia,
     };
     try {
-      const pago = await firstValueFrom(this.boletoService.pagar(this.detalle()!.id, request));
+      const pago = await firstValueFrom(this.boletoService.pagar(this.detalle()!.codigo, request));
       this.pago.set(pago);
       clearInterval(this.timer);
       this.segundosRestantes.set(null);
@@ -134,7 +134,7 @@ export class PagarReserva implements OnInit, OnDestroy {
       if (err.status === 409) {
         this.puedePagar.set(false);
         try {
-          const detalle = await firstValueFrom(this.boletoService.obtener(this.detalle()!.id));
+          const detalle = await firstValueFrom(this.boletoService.obtener(this.detalle()!.codigo));
           this.detalle.set(detalle);
           if (detalle.estado === 'Pagado') {
             clearInterval(this.timer);

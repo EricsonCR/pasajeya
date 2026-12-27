@@ -3,7 +3,7 @@ using PasajeYa.Domain.Enums;
 namespace PasajeYa.Application.Dtos;
 
 public record DetalleBoletoDto(
-    int Id,
+    Guid Codigo,
     int ViajeId,
     EstadoBoleto Estado,
     string Origen,

@@ -17,15 +17,15 @@ export class BoletoService {
     return this.http.post<Boleto>(`${this.apiUrl}/boletos`, request);
   }
 
-  obtener(id: number): Observable<DetalleBoleto> {
-    return this.http.get<DetalleBoleto>(`${this.apiUrl}/boletos/${id}`);
+  obtener(codigo: string): Observable<DetalleBoleto> {
+    return this.http.get<DetalleBoleto>(`${this.apiUrl}/boletos/${codigo}`);
   }
 
-  pagar(id: number, request: PagarBoletoRequest): Observable<Pago> {
-    return this.http.post<Pago>(`${this.apiUrl}/boletos/${id}/pago`, request);
+  pagar(codigo: string, request: PagarBoletoRequest): Observable<Pago> {
+    return this.http.post<Pago>(`${this.apiUrl}/boletos/${codigo}/pago`, request);
   }
-  
-  renovar(id: number): Observable<Boleto> {
-    return this.http.post<Boleto>(`${this.apiUrl}/boletos/${id}/renovacion`, null);
+
+  renovar(codigo: string): Observable<Boleto> {
+    return this.http.post<Boleto>(`${this.apiUrl}/boletos/${codigo}/renovacion`, null);
   }
 }

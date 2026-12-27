@@ -23,16 +23,16 @@ public class BoletoService : IBoletoService
         _pasarelaPago = pasarelaPago;
     }
 
-    public async Task<DetalleBoletoDto> ObtenerAsync(int boletoId)
+    public async Task<DetalleBoletoDto> ObtenerAsync(Guid codigo)
     {
-        var boleto = await _boletoRepository.ObtenerPorIdAsync(boletoId);
+        var boleto = await _boletoRepository.ObtenerPorCodigoAsync(codigo);
         if (boleto is null)
-            throw new NoEncontradoException($"El boleto {boletoId} no existe");
+            throw new NoEncontradoException("El boleto no existe");
 
         var pagoAprobado = boleto.Pagos.FirstOrDefault(x => x.Estado == EstadoPago.Aprobado);
 
         return new DetalleBoletoDto(
-            boleto.Id,
+            boleto.Codigo,
             boleto.ViajeId,
             boleto.Estado,
             boleto.Viaje!.Ruta!.Origen!.Nombre,
@@ -49,14 +49,14 @@ public class BoletoService : IBoletoService
         );
     }
 
-    public async Task<PagoDto> PagarAsync(int boletoId, PagarBoletoRequest request)
+    public async Task<PagoDto> PagarAsync(Guid codigo, PagarBoletoRequest request)
     {
         var errores = ValidarPago(request);
         var ahora = _timeProvider.GetLocalNow().DateTime;
-        var boleto = await _boletoRepository.ObtenerPorIdAsync(boletoId);
+        var boleto = await _boletoRepository.ObtenerPorCodigoAsync(codigo);
 
         if (boleto is null)
-            throw new NoEncontradoException($"El boleto {boletoId} no existe");
+            throw new NoEncontradoException("El boleto no existe");
 
         if (errores.Count > 0)
             throw new ValidacionException("Error al validar datos de pago", errores);
@@ -70,7 +70,7 @@ public class BoletoService : IBoletoService
         var monto = boleto.Viaje!.Precio;
         var solicitudCobro = new SolicitudCobro
         (
-            boletoId,
+            boleto.Id,
             request.Token,
             request.MedioPago,
             request.Cuotas,
@@ -79,7 +79,7 @@ public class BoletoService : IBoletoService
             request.ClaveIdempotencia
         );
 
-        var apartado = await _boletoRepository.ApartarParaPagoAsync(boletoId, ahora);
+        var apartado = await _boletoRepository.ApartarParaPagoAsync(boleto.Id, ahora);
         if (!apartado)
             throw new ConflictoException("Ya hay un pago en proceso para este boleto");
 
@@ -91,7 +91,7 @@ public class BoletoService : IBoletoService
             NumeroOperacion = resultado.NumeroOperacion,
             Monto = monto,
             Fecha = ahora,
-            BoletoId = boletoId
+            BoletoId = boleto.Id
         };
 
         if (!resultado.Aprobado)
@@ -103,7 +103,7 @@ public class BoletoService : IBoletoService
         await _boletoRepository.RegistrarPagoAsync(boleto, pago);
 
         return new PagoDto(
-            boleto.Id,
+            boleto.Codigo,
             EstadoBoleto.Pagado,
             resultado.NumeroOperacion,
             ahora,
@@ -151,7 +151,7 @@ public class BoletoService : IBoletoService
         await _boletoRepository.ReservarAsync(boletoNuevo, boletoVencido);
 
         return new BoletoDto(
-            boletoNuevo.Id,
+            boletoNuevo.Codigo,
             boletoNuevo.ViajeId,
             boletoNuevo.NumeroAsiento,
             boletoNuevo.Estado,
@@ -160,13 +160,13 @@ public class BoletoService : IBoletoService
 
     }
 
-    public async Task<BoletoDto> RenovarAsync(int boletoId)
+    public async Task<BoletoDto> RenovarAsync(Guid codigo)
     {
         var errores = new Dictionary<string, string[]>();
         var ahora = _timeProvider.GetLocalNow().DateTime;
-        var boleto = await _boletoRepository.ObtenerPorIdAsync(boletoId);
+        var boleto = await _boletoRepository.ObtenerPorCodigoAsync(codigo);
         if (boleto is null)
-            throw new NoEncontradoException($"El boleto {boletoId} no existe");
+            throw new NoEncontradoException("El boleto no existe");
 
         if (boleto.Estado == EstadoBoleto.Pagado)
             throw new ConflictoException("Este boleto ya fue pagado");
@@ -206,7 +206,7 @@ public class BoletoService : IBoletoService
         await _boletoRepository.ReservarAsync(boletoNuevo, boletoVencido);
 
         return new BoletoDto(
-            boletoNuevo.Id,
+            boletoNuevo.Codigo,
             boletoNuevo.ViajeId,
             boletoNuevo.NumeroAsiento,
             boletoNuevo.Estado,
