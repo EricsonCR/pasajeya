@@ -88,7 +88,7 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 **Response 201:** reserva creada. `reservadoHasta` = hora de la reserva + 15 minutos.
 ```json
 {
-  "id": 120,
+  "codigo": "3f9a1c7e-5b2d-4e8a-9c61-0a7d2f4b8e13",
   "viajeId": 10,
   "numeroAsiento": 5,
   "estado": "Reservado",
@@ -120,12 +120,14 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 
 ## Ver reserva
 
-**URL:** `GET /api/boletos/{id}`
+**URL:** `GET /api/boletos/{codigo}`
+
+`codigo` es un GUID que identifica al boleto. Un valor que no sea GUID (como el id antiguo) también responde 404.
 
 **Response 200:** datos del boleto para la pantalla de pago y el comprobante. `numeroOperacion` y `fechaPago` vienen del pago aprobado; son `null` si no hay pago aprobado.
 ```json
 {
-  "id": 120,
+  "codigo": "3f9a1c7e-5b2d-4e8a-9c61-0a7d2f4b8e13",
   "viajeId": 3,
   "estado": "Reservado",
   "origen": "Lima",
@@ -144,12 +146,12 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 
 **Response 404:** el boleto no existe.
 ```json
-{ "status": 404, "detail": "El boleto 99999 no existe" }
+{ "status": 404, "detail": "El boleto no existe" }
 ```
 
 ## Pagar reserva
 
-**URL:** `POST /api/boletos/{id}/pago`
+**URL:** `POST /api/boletos/{codigo}/pago`
 
 **Request:** `token`, `medioPago` y `cuotas` los entrega el formulario de tarjeta de Mercado Pago. El monto no viaja: sale del precio del viaje. `claveIdempotencia` se genera en el front cada vez que se abre el formulario; si se repite, no se cobra dos veces.
 ```json
@@ -165,7 +167,7 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 **Response 200:** pago aprobado, el boleto pasa a `Pagado`.
 ```json
 {
-  "id": 120,
+  "codigo": "3f9a1c7e-5b2d-4e8a-9c61-0a7d2f4b8e13",
   "estado": "Pagado",
   "numeroOperacion": "1234567890",
   "fechaPago": "2026-10-27T10:05:00",
@@ -200,7 +202,7 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 
 **Response 404:** el boleto no existe.
 ```json
-{ "status": 404, "detail": "El boleto 99999 no existe" }
+{ "status": 404, "detail": "El boleto no existe" }
 ```
 
 **Response 409:** la reserva venció. También ocurre si el boleto ya fue pagado, con `detail`: "Este boleto ya fue pagado", o si hay otro pago del mismo boleto en curso, con `detail`: "Ya hay un pago en proceso para este boleto".
@@ -210,14 +212,14 @@ Fechas en hora local de Perú, sin zona horaria (`2026-10-05T06:00:00`).
 
 ## Renovar reserva
 
-**URL:** `POST /api/boletos/{id}/renovacion`
+**URL:** `POST /api/boletos/{codigo}/renovacion`
 
 Sin body. Crea una reserva nueva de 15 minutos con los datos de la reserva vencida, que pasa a `Anulado`.
 
-**Response 201:** reserva creada, con un `id` nuevo.
+**Response 201:** reserva creada, con un `codigo` nuevo.
 ```json
 {
-  "id": 121,
+  "codigo": "b81e4d20-7c3a-4f19-8a5e-2d6c9f0a1b34",
   "viajeId": 10,
   "numeroAsiento": 5,
   "estado": "Reservado",
@@ -238,7 +240,7 @@ Sin body. Crea una reserva nueva de 15 minutos con los datos de la reserva venci
 
 **Response 404:** el boleto no existe.
 ```json
-{ "status": 404, "detail": "El boleto 99999 no existe" }
+{ "status": 404, "detail": "El boleto no existe" }
 ```
 
 **Response 409:** el asiento ya lo tomó otra persona. También ocurre si el boleto ya fue pagado, con `detail`: "Este boleto ya fue pagado", si la reserva sigue vigente, con `detail`: "Tu reserva sigue vigente", o si hay un pago en curso, con `detail`: "Ya hay un pago en proceso para este boleto".
