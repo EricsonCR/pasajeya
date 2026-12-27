@@ -72,7 +72,7 @@ export class PagarReserva implements OnInit, OnDestroy {
           err.error?.detail ??
           'No se pudo renovar, intenta otra vez',
       );
-    } finally{
+    } finally {
       this.renovando.set(false);
     }
   }
@@ -133,14 +133,20 @@ export class PagarReserva implements OnInit, OnDestroy {
     } catch (err: any) {
       if (err.status === 409) {
         this.puedePagar.set(false);
-        const detalle = await firstValueFrom(this.boletoService.obtener(this.detalle()!.id));
-        this.detalle.set(detalle);
-        if (detalle.estado === 'Pagado') {
-          clearInterval(this.timer);
-          this.segundosRestantes.set(null);
-        } else if (detalle.estado === 'Reservado') {
-          this.errorPago.set(err.error?.detail ?? 'No se pudo procesar el pago, intenta otra vez');
-          this.puedePagar.set(true);
+        try {
+          const detalle = await firstValueFrom(this.boletoService.obtener(this.detalle()!.id));
+          this.detalle.set(detalle);
+          if (detalle.estado === 'Pagado') {
+            clearInterval(this.timer);
+            this.segundosRestantes.set(null);
+          } else if (detalle.estado === 'Reservado') {
+            this.errorPago.set(
+              err.error?.detail ?? 'No se pudo procesar el pago, intenta otra vez',
+            );
+            this.puedePagar.set(true);
+          }
+        } catch {
+          this.errorPago.set('No pudimos actualizar tu boleto. Recarga la página.');
         }
       } else {
         this.errorPago.set(err.error?.detail ?? 'No se pudo procesar el pago, intenta otra vez');
