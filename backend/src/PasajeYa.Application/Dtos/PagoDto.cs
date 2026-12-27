@@ -3,7 +3,7 @@ using PasajeYa.Domain.Enums;
 namespace PasajeYa.Application.Dtos;
 
 public record PagoDto(
-    int Id,
+    Guid Codigo,
     EstadoBoleto Estado,
     string NumeroOperacion,
     DateTime FechaPago,

@@ -22,24 +22,24 @@ public class BoletosController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, boleto);
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<DetalleBoletoDto>> ObtenerPorId(int id)
+    [HttpGet("{codigo:guid}")]
+    public async Task<ActionResult<DetalleBoletoDto>> ObtenerPorCodigo(Guid codigo)
     {
-        var detalleBoleto = await _boletoService.ObtenerAsync(id);
+        var detalleBoleto = await _boletoService.ObtenerAsync(codigo);
         return Ok(detalleBoleto);
     }
 
-    [HttpPost("{id:int}/pago")]
-    public async Task<ActionResult<PagoDto>> Pagar(int id, [FromBody] PagarBoletoRequest request)
+    [HttpPost("{codigo:guid}/pago")]
+    public async Task<ActionResult<PagoDto>> Pagar(Guid codigo, [FromBody] PagarBoletoRequest request)
     {
-        var pago = await _boletoService.PagarAsync(id, request);
+        var pago = await _boletoService.PagarAsync(codigo, request);
         return Ok(pago);
     }
 
-    [HttpPost("{id:int}/renovacion")]
-    public async Task<ActionResult<BoletoDto>> Renovar([FromRoute] int id)
+    [HttpPost("{codigo:guid}/renovacion")]
+    public async Task<ActionResult<BoletoDto>> Renovar([FromRoute] Guid codigo)
     {
-        var boleto = await _boletoService.RenovarAsync(id);
+        var boleto = await _boletoService.RenovarAsync(codigo);
         return StatusCode(StatusCodes.Status201Created, boleto);
     }
 }
