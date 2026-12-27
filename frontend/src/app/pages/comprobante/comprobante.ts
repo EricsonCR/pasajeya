@@ -17,8 +17,8 @@ export class Comprobante implements OnInit {
   protected error = signal<string | null>(null);
 
   ngOnInit(): void {
-    const idBoleto = this.route.snapshot.paramMap.get('id');
-    this.boletoService.obtener(Number(idBoleto)).subscribe({
+    const codigo = this.route.snapshot.paramMap.get('codigo')!;
+    this.boletoService.obtener(codigo).subscribe({
       next: (data) => {
         this.detalleBoleto.set(data);
       },

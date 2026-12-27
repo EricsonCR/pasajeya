@@ -1,5 +1,5 @@
 export interface DetalleBoleto {
-  id: number;
+  codigo: string;
   viajeId: number;
   estado: string;
   origen: string;

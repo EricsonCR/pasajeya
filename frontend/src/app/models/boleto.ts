@@ -1,5 +1,5 @@
 export interface Boleto {
-  id: number;
+  codigo: string;
   viajeId: number;
   numeroAsiento: number;
   estado: string;

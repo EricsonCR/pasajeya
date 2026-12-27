@@ -24,14 +24,14 @@
     }
     @if (pago(); as p) {
       <p class="exito"><strong>Pago aprobado.</strong> N.º de operación: {{ p.numeroOperacion }}</p>
-      <a class="boton" [routerLink]="['/boletos', d.id, 'comprobante']">Ver comprobante</a>
+      <a class="boton" [routerLink]="['/boletos', d.codigo, 'comprobante']">Ver comprobante</a>
     } @else if (d.estado === 'Pagado') {
       <p class="exito">Este boleto ya fue pagado.</p>
-      <a class="boton" [routerLink]="['/boletos', d.id, 'comprobante']">Ver comprobante</a>
+      <a class="boton" [routerLink]="['/boletos', d.codigo, 'comprobante']">Ver comprobante</a>
     } @else if (vencida()) {
       <p class="error aviso">Tu reserva venció.</p>
       <a class="boton" [routerLink]="['/viajes', d.viajeId, 'asientos']">Elegir otro asiento</a>
-      <button (click)="renovar(d.id)" [disabled]="renovando()">Renovar reserva</button>
+      <button (click)="renovar(d.codigo)" [disabled]="renovando()">Renovar reserva</button>
     } @else if (puedePagar()) {
       <button (click)="abrirModal()">Pagar con tarjeta</button>
     }
