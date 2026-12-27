@@ -11,6 +11,7 @@ namespace PasajeYa.Application.Tests.Services;
 
 public class BoletoServiceTests
 {
+    private static readonly Guid CodigoBoleto = Guid.NewGuid();
     private readonly BoletoService _boletoService;
     private readonly IViajeRepository _viajeRepository = Substitute.For<IViajeRepository>();
     private readonly IBoletoRepository _boletoRepository = Substitute.For<IBoletoRepository>();
@@ -145,6 +146,27 @@ public class BoletoServiceTests
     }
 
     [Fact]
+    public async Task ReservarAsync_DosReservas_DevuelvenCodigosDistintos()
+    {
+        // Arrange
+        var viaje = new Viaje
+        {
+            Id = 1,
+            Salida = Ahora.AddDays(1),
+            Bus = new Bus { Placa = "BDS275", Capacidad = 32 }
+        };
+        _viajeRepository.ObtenerPorIdAsync(Arg.Any<int>()).Returns(viaje);
+
+        // Act
+        var primera = await _boletoService.ReservarAsync(_requestValido);
+        var segunda = await _boletoService.ReservarAsync(_requestValido with { NumeroAsiento = 2 });
+
+        // Assert
+        Assert.NotEqual(Guid.Empty, primera.Codigo);
+        Assert.NotEqual(primera.Codigo, segunda.Codigo);
+    }
+
+    [Fact]
     public async Task ReservarAsync_ConReservaVencida_EnviaVencidoAlRepositorio()
     {
         // Arrange
@@ -192,13 +214,13 @@ public class BoletoServiceTests
     public async Task ObtenerAsync_BoletoNoExiste_LanzaNoEncontrado()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(Arg.Any<int>()).Returns((Boleto?)null);
+        _boletoRepository.ObtenerPorCodigoAsync(Arg.Any<Guid>()).Returns((Boleto?)null);
 
         // Act
-        var ex = await Assert.ThrowsAsync<NoEncontradoException>(() => _boletoService.ObtenerAsync(99999));
+        var ex = await Assert.ThrowsAsync<NoEncontradoException>(() => _boletoService.ObtenerAsync(Guid.NewGuid()));
 
         // Assert
-        Assert.Equal("El boleto 99999 no existe", ex.Message);
+        Assert.Equal("El boleto no existe", ex.Message);
     }
 
     [Fact]
@@ -208,6 +230,7 @@ public class BoletoServiceTests
         var boleto = new Boleto
         {
             Id = 120,
+            Codigo = CodigoBoleto,
             ViajeId = 3,
             NumeroAsiento = 5,
             Estado = EstadoBoleto.Reservado,
@@ -226,13 +249,13 @@ public class BoletoServiceTests
                 }
             }
         };
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(boleto);
 
         // Act
-        var detalle = await _boletoService.ObtenerAsync(120);
+        var detalle = await _boletoService.ObtenerAsync(CodigoBoleto);
 
         // Assert
-        Assert.Equal(120, detalle.Id);
+        Assert.Equal(CodigoBoleto, detalle.Codigo);
         Assert.Equal(3, detalle.ViajeId);
         Assert.Equal(EstadoBoleto.Reservado, detalle.Estado);
         Assert.Equal("Lima", detalle.Origen);
@@ -264,10 +287,10 @@ public class BoletoServiceTests
             new Pago { Estado = EstadoPago.Rechazado, NumeroOperacion = "PAY01-RECHAZADO", Fecha = Ahora.AddMinutes(-5) },
             new Pago { Estado = EstadoPago.Aprobado, NumeroOperacion = "PAY01-APROBADO", Fecha = Ahora }
         ];
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(boleto);
 
         // Act
-        var detalle = await _boletoService.ObtenerAsync(120);
+        var detalle = await _boletoService.ObtenerAsync(CodigoBoleto);
 
         // Assert
         Assert.Equal(EstadoBoleto.Pagado, detalle.Estado);
@@ -280,6 +303,7 @@ public class BoletoServiceTests
     private Boleto BoletoReservado() => new()
     {
         Id = 120,
+        Codigo = CodigoBoleto,
         NumeroAsiento = 5,
         Estado = EstadoBoleto.Reservado,
         ReservadoHasta = Ahora.AddMinutes(10),
@@ -290,11 +314,11 @@ public class BoletoServiceTests
     public async Task PagarAsync_TokenVacio_LanzaErrorEnToken()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(BoletoReservado());
         var request = _pagoValido with { Token = "" };
 
         // Act
-        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.PagarAsync(120, request));
+        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.PagarAsync(CodigoBoleto, request));
 
         // Assert
         Assert.True(ex.Errores.ContainsKey("token"));
@@ -304,11 +328,11 @@ public class BoletoServiceTests
     public async Task PagarAsync_CuotasCero_LanzaErrorEnCuotas()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(BoletoReservado());
         var request = _pagoValido with { Cuotas = 0 };
 
         // Act
-        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.PagarAsync(120, request));
+        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.PagarAsync(CodigoBoleto, request));
 
         // Assert
         Assert.True(ex.Errores.ContainsKey("cuotas"));
@@ -318,11 +342,11 @@ public class BoletoServiceTests
     public async Task PagarAsync_CorreoInvalido_LanzaErrorEnCorreoPagador()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(BoletoReservado());
         var request = _pagoValido with { CorreoPagador = "juan" };
 
         // Act
-        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.PagarAsync(120, request));
+        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.PagarAsync(CodigoBoleto, request));
 
         // Assert
         Assert.Equal("El correo del pagador no es válido.", ex.Errores["correoPagador"][0]);
@@ -333,13 +357,13 @@ public class BoletoServiceTests
     public async Task PagarAsync_BoletoNoExiste_LanzaNoEncontrado()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(Arg.Any<int>()).Returns((Boleto?)null);
+        _boletoRepository.ObtenerPorCodigoAsync(Arg.Any<Guid>()).Returns((Boleto?)null);
 
         // Act
-        var ex = await Assert.ThrowsAsync<NoEncontradoException>(() => _boletoService.PagarAsync(99999, _pagoValido));
+        var ex = await Assert.ThrowsAsync<NoEncontradoException>(() => _boletoService.PagarAsync(Guid.NewGuid(), _pagoValido));
 
         // Assert
-        Assert.Equal("El boleto 99999 no existe", ex.Message);
+        Assert.Equal("El boleto no existe", ex.Message);
         await _pasarelaPago.DidNotReceive().CobrarAsync(Arg.Any<SolicitudCobro>());
     }
 
@@ -347,11 +371,11 @@ public class BoletoServiceTests
     public async Task PagarAsync_DatosValidos_CobraElPrecioDelViajeConElBoletoYLaClaveDelFront()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(BoletoReservado());
         _pasarelaPago.CobrarAsync(Arg.Any<SolicitudCobro>()).Returns(new ResultadoCobro(true, "PAY01"));
 
         // Act
-        await _boletoService.PagarAsync(120, _pagoValido);
+        await _boletoService.PagarAsync(CodigoBoleto, _pagoValido);
 
         // Assert
         await _pasarelaPago.Received(1).CobrarAsync(Arg.Is<SolicitudCobro>(s =>
@@ -363,17 +387,17 @@ public class BoletoServiceTests
     {
         // Arrange
         var boleto = BoletoReservado();
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(boleto);
         _pasarelaPago.CobrarAsync(Arg.Any<SolicitudCobro>()).Returns(new ResultadoCobro(true, "PAY01"));
 
         // Act
-        var resultado = await _boletoService.PagarAsync(120, _pagoValido);
+        var resultado = await _boletoService.PagarAsync(CodigoBoleto, _pagoValido);
 
         // Assert
         await _boletoRepository.Received(1).RegistrarPagoAsync(boleto, Arg.Is<Pago>(p =>
             p.BoletoId == 120 && p.Estado == EstadoPago.Aprobado && p.NumeroOperacion == "PAY01"
             && p.Monto == 69.90m && p.Fecha == Ahora));
-        Assert.Equal(120, resultado.Id);
+        Assert.Equal(CodigoBoleto, resultado.Codigo);
         Assert.Equal(EstadoBoleto.Pagado, resultado.Estado);
         Assert.Equal("PAY01", resultado.NumeroOperacion);
         Assert.Equal(Ahora, resultado.FechaPago);
@@ -384,11 +408,11 @@ public class BoletoServiceTests
     public async Task PagarAsync_PagoRechazado_GuardaRechazoYLanzaPagoRechazado()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(BoletoReservado());
         _pasarelaPago.CobrarAsync(Arg.Any<SolicitudCobro>()).Returns(new ResultadoCobro(false, "PAY02"));
 
         // Act
-        var ex = await Assert.ThrowsAsync<PagoRechazadoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+        var ex = await Assert.ThrowsAsync<PagoRechazadoException>(() => _boletoService.PagarAsync(CodigoBoleto, _pagoValido));
 
         // Assert
         Assert.Equal(402, ex.StatusCode);
@@ -405,10 +429,10 @@ public class BoletoServiceTests
         // Arrange
         var boleto = BoletoReservado();
         boleto.Estado = EstadoBoleto.Pagado;
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(boleto);
 
         // Act
-        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(CodigoBoleto, _pagoValido));
 
         // Assert
         Assert.Equal("Este boleto ya fue pagado", ex.Message);
@@ -421,10 +445,10 @@ public class BoletoServiceTests
         // Arrange
         var boleto = BoletoReservado();
         boleto.ReservadoHasta = Ahora.AddMinutes(-1);
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(boleto);
 
         // Act
-        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(CodigoBoleto, _pagoValido));
 
         // Assert
         Assert.Equal("Tu reserva venció, elige el asiento otra vez", ex.Message);
@@ -437,10 +461,10 @@ public class BoletoServiceTests
         // Arrange
         var boleto = BoletoReservado();
         boleto.Estado = EstadoBoleto.Anulado;
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(boleto);
 
         // Act
-        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(CodigoBoleto, _pagoValido));
 
         // Assert
         Assert.Equal("Tu reserva venció, elige el asiento otra vez", ex.Message);
@@ -452,13 +476,13 @@ public class BoletoServiceTests
     {
         // Arrange
         var cobroPendiente = new TaskCompletionSource<ResultadoCobro>();
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(BoletoReservado());
         _boletoRepository.ApartarParaPagoAsync(120, Ahora).Returns(true, false);
         _pasarelaPago.CobrarAsync(Arg.Any<SolicitudCobro>()).Returns(cobroPendiente.Task);
 
         // Act
-        var primero = _boletoService.PagarAsync(120, _pagoValido);
-        var segundo = _boletoService.PagarAsync(120, _pagoValido);
+        var primero = _boletoService.PagarAsync(CodigoBoleto, _pagoValido);
+        var segundo = _boletoService.PagarAsync(CodigoBoleto, _pagoValido);
         var ex = await Assert.ThrowsAsync<ConflictoException>(() => segundo);
         cobroPendiente.SetResult(new ResultadoCobro(true, "PAY01"));
         var resultado = await primero;
@@ -473,11 +497,11 @@ public class BoletoServiceTests
     public async Task PagarAsync_PagoEnProceso_LanzaConflictoYNoCobra()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(BoletoReservado());
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(BoletoReservado());
         _boletoRepository.ApartarParaPagoAsync(120, Ahora).Returns(false);
 
         // Act
-        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(120, _pagoValido));
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.PagarAsync(CodigoBoleto, _pagoValido));
 
         // Assert
         Assert.Equal(409, ex.StatusCode);
@@ -492,6 +516,7 @@ public class BoletoServiceTests
     private Boleto BoletoVencido() => new()
     {
         Id = 120,
+        Codigo = CodigoBoleto,
         ViajeId = 1,
         NumeroAsiento = 5,
         Estado = EstadoBoleto.Reservado,
@@ -505,7 +530,7 @@ public class BoletoServiceTests
 
     private void PrepararRenovacion(Boleto boleto, DateTime salida, params Boleto[] boletosDelViaje)
     {
-        _boletoRepository.ObtenerPorIdAsync(120).Returns(boleto);
+        _boletoRepository.ObtenerPorCodigoAsync(CodigoBoleto).Returns(boleto);
         _viajeRepository.ObtenerPorIdAsync(1).Returns(new Viaje { Id = 1, Salida = salida, Boletos = boletosDelViaje });
     }
 
@@ -517,7 +542,7 @@ public class BoletoServiceTests
         PrepararRenovacion(boleto, Ahora.AddDays(1), boleto);
 
         // Act
-        var resultado = await _boletoService.RenovarAsync(120);
+        var resultado = await _boletoService.RenovarAsync(CodigoBoleto);
 
         // Assert
         Assert.Equal(1, resultado.ViajeId);
@@ -541,7 +566,7 @@ public class BoletoServiceTests
         PrepararRenovacion(boleto, Ahora.AddDays(1), boleto, deOtraPersona);
 
         // Act
-        await _boletoService.RenovarAsync(120);
+        await _boletoService.RenovarAsync(CodigoBoleto);
 
         // Assert
         await _boletoRepository.Received(1).ReservarAsync(Arg.Is<Boleto>(b => b.Dni == "46348500"), deOtraPersona);
@@ -558,7 +583,7 @@ public class BoletoServiceTests
         PrepararRenovacion(boleto, Ahora.AddDays(1), boleto, deOtraPersona);
 
         // Act
-        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.RenovarAsync(120));
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.RenovarAsync(CodigoBoleto));
 
         // Assert
         Assert.Equal("El asiento ya fue reservado", ex.Message);
@@ -575,7 +600,7 @@ public class BoletoServiceTests
         PrepararRenovacion(boleto, Ahora.AddMinutes(minutosDesdeAhora), boleto);
 
         // Act
-        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.RenovarAsync(120));
+        var ex = await Assert.ThrowsAsync<ValidacionException>(() => _boletoService.RenovarAsync(CodigoBoleto));
 
         // Assert
         Assert.Equal(["El viaje ya salió, no se puede renovar."], ex.Errores["viajeId"]);
@@ -597,7 +622,7 @@ public class BoletoServiceTests
         PrepararRenovacion(boleto, Ahora.AddDays(1), boleto);
 
         // Act
-        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.RenovarAsync(120));
+        var ex = await Assert.ThrowsAsync<ConflictoException>(() => _boletoService.RenovarAsync(CodigoBoleto));
 
         // Assert
         Assert.Equal(mensaje, ex.Message);
@@ -608,12 +633,12 @@ public class BoletoServiceTests
     public async Task RenovarAsync_BoletoNoExiste_LanzaNoEncontrado()
     {
         // Arrange
-        _boletoRepository.ObtenerPorIdAsync(Arg.Any<int>()).Returns((Boleto?)null);
+        _boletoRepository.ObtenerPorCodigoAsync(Arg.Any<Guid>()).Returns((Boleto?)null);
 
         // Act
-        var ex = await Assert.ThrowsAsync<NoEncontradoException>(() => _boletoService.RenovarAsync(99999));
+        var ex = await Assert.ThrowsAsync<NoEncontradoException>(() => _boletoService.RenovarAsync(Guid.NewGuid()));
 
         // Assert
-        Assert.Equal("El boleto 99999 no existe", ex.Message);
+        Assert.Equal("El boleto no existe", ex.Message);
     }
 }
