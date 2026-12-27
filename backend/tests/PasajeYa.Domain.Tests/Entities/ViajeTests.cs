@@ -18,6 +18,7 @@ public class ViajeTests
 
         // Assert
         Assert.Equal(32, resultado);
+        Assert.Fail("Prueba rota a propósito");
     }
 
     [Fact]
