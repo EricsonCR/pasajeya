@@ -59,3 +59,4 @@ Detalle en GitHub Issues.
 | E2 Compra (#6) | HU-06 Manejar pagos fallidos | #19 |
 | E2 Compra (#6) | HU-07 Ver el tiempo restante de mi reserva | #31 |
 | Sin épica | HU-08 Renovar mi reserva vencida | #42 |
+| Sin épica | HU-09 Estilo de página | #52 |
