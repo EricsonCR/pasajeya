@@ -4,11 +4,16 @@
 :root {
   --color-primario: #2c4a7a; // azul marino apagado
   --color-primario-hover: #1f3557; // más oscuro, para el hover
-  --color-texto: #1f2937;
-  --color-fondo: #f5f7fb;
-  --color-borde: #d1d5db;
+  --color-texto: #1d1d1f;
+  --color-texto-suave: #6e6e73; // etiquetas y datos secundarios
+  --color-fondo: #f5f5f7;
+  --color-superficie: #fff; // tarjetas, tablas, modal
+  --color-borde: #d2d2d7;
   --color-error: #c62828;
-  --color-deshabilitado: #9ca3af;
+  --color-error-fondo: #fdecea;
+  --color-exito: #2e7d32;
+  --color-exito-fondo: #e8f5e9;
+  --color-deshabilitado: #a1a1a6;
   --radio: 6px; // esquinas redondeadas
 }
 
