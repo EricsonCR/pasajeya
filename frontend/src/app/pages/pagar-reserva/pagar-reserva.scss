@@ -7,7 +7,7 @@
 
 // 2. Resumen de la reserva: la misma tarjeta blanca de elegir-asiento
 .resumen {
-  background-color: #fff;
+  background-color: var(--color-superficie);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   padding: 1rem;
@@ -23,25 +23,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-
-  // <a> y <button> con la misma letra, tamaño y texto centrado
-  > button,
-  > .boton {
-    font: inherit;
-    text-align: center;
-    padding: 0.6rem 1rem;
-  }
-
-  // "Elegir otro asiento" junto a "Renovar reserva": estilo secundario (solo borde)
-  > .boton:has(+ button) {
-    background-color: #fff;
-    color: var(--color-primario);
-    border: 1px solid var(--color-primario);
-
-    &:hover {
-      background-color: var(--color-fondo);
-    }
-  }
 }
 
 // 4. Fondo del modal: capa oscura fija que cubre toda la pantalla y centra la caja
@@ -57,7 +38,7 @@
 
 // 5. Caja del modal: blanca, con scroll propio si el formulario no entra en la ventana
 .modal {
-  background-color: #fff;
+  background-color: var(--color-superficie);
   border-radius: var(--radio);
   padding: 1.5rem;
   width: min(500px, 90vw); // 500px, o el 90% del ancho en un celular
@@ -69,11 +50,7 @@
   }
 }
 
-// 6. Mensaje "Pago aprobado": mismo formato que .aviso pero en verde
+// 6. Mensaje "Pago aprobado": el estilo es global, aquí solo su ancho
 .exito {
-  margin: 0;
-  background-color: #e8f5e9; // verde muy claro
-  border-left: 4px solid #2e7d32;
-  padding: 0.5rem 0.75rem;
   max-width: 400px;
 }
