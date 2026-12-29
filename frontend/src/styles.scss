@@ -19,14 +19,23 @@
 
 // 2. Base: tipografía y márgenes de toda la página
 body {
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
   color: var(--color-texto);
   background-color: var(--color-fondo);
   margin: 0; // el encabezado ocupa todo el ancho; el margen del contenido está en <main> (app.scss)
 }
 
-h1 {
-  color: var(--color-primario);
+h1,
+h2 {
+  color: var(--color-texto);
+  line-height: 1.2;
+}
+
+button,
+input,
+select {
+  font: inherit; // sin esto usan la letra del navegador, no la de la página
 }
 
 // 3. Botones: un solo estilo para todos. `.boton` da el mismo aspecto a un enlace <a>
