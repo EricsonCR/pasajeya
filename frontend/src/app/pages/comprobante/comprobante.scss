@@ -195,3 +195,24 @@
   border-left: 4px solid #f9a825;
   padding: 0.5rem 0.75rem;
 }
+
+// celular: menos espacio para que el boleto entre en la pantalla
+@media (max-width: 700px) {
+  .cabecera {
+    padding: 1rem 1.25rem;
+  }
+
+  .ruta {
+    margin-top: 1rem;
+  }
+
+  .destacado {
+    padding: 0.75rem 1rem;
+  }
+
+  .datos,
+  .talon {
+    gap: 0.75rem 1rem;
+    padding: 1rem 1.25rem;
+  }
+}
