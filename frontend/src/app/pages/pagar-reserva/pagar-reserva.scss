@@ -44,10 +44,6 @@
   width: min(500px, 90vw); // 500px, o el 90% del ancho en un celular
   max-height: 90vh;
   overflow-y: auto;
-
-  h2 {
-    margin-top: 0;
-  }
 }
 
 // 6. Mensaje "Pago aprobado": el estilo es global, aquí solo su ancho
