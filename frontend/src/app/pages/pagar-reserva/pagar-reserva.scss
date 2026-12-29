@@ -54,3 +54,28 @@
 .exito {
   max-width: 400px;
 }
+
+// cabecera del modal: título a la izquierda, X a la derecha
+.modal-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    margin: 0;
+  }
+
+  // X neutra: sin el azul de los botones
+  .cerrar {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font-size: 1.5rem;
+    background-color: transparent;
+    color: var(--color-texto);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-fondo);
+    }
+  }
+}

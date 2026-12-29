@@ -41,7 +41,10 @@
 @if (modalAbierto()) {
   <div class="fondo-modal">
     <div class="modal">
-      <h2>Pagar con tarjeta</h2>
+      <div class="modal-cabecera">
+        <h2>Pagar con tarjeta</h2>
+        <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrarModal()">×</button>
+      </div>
       <div id="cardPaymentBrick_container"></div>
       <button class="secundario" (click)="cerrarModal()">Cancelar</button>
     </div>
