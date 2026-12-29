@@ -114,8 +114,23 @@ input {
 // Mensaje de error de una pantalla (409, 404): más grande que el error de un campo, con fondo
 .aviso {
   font-size: 1rem;
-  background-color: #fdecea; // rojo muy claro
+  background-color: var(--color-error-fondo);
   border-left: 4px solid var(--color-error);
+  border-radius: var(--radio);
+  padding: 0.5rem 0.75rem;
+  margin: 0;
+}
+
+// campo inválido: borde rojo, junto al texto de error
+.campo .ng-invalid.ng-touched {
+  border-color: var(--color-error);
+}
+
+// mensaje de éxito: mismo formato que .aviso, en verde
+.exito {
+  background-color: var(--color-exito-fondo);
+  border-left: 4px solid var(--color-exito);
+  border-radius: var(--radio);
   padding: 0.5rem 0.75rem;
   margin: 0;
 }
