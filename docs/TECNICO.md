@@ -36,7 +36,7 @@ Capas del backend, organización del frontend y estructura del repositorio en el
 - Ramas técnicas: `chore/nombre`
 - Correcciones: `fix/nombre`
 - Un commit por tarea
-- Un Pull Request por HU con `Closes #N`, integrado con merge commit
+- Un Pull Request por HU, titulado `HU-XX Nombre` (los demás, `tipo: descripción`), con `Closes #N`, integrado con merge commit
 - Commits: Conventional Commits (feat, fix, refactor, test, docs, chore). `style` es solo formato de código, no CSS.
 
 **Código:**
