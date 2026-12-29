@@ -54,7 +54,13 @@ nav a {
   }
 }
 
-// Contenido de cada pantalla: el margen que antes tenía el body
+// Contenido de cada pantalla: centrado y con ancho máximo
 main {
+  max-width: 1080px;
+  margin: 0 auto;
   padding: 2rem;
+
+  @media (max-width: 700px) {
+    padding: 1rem;
+  }
 }
