@@ -82,7 +82,9 @@ button,
 // 4. Campos de formulario
 select,
 input {
-  padding: 0.6rem 0.75rem;
+  box-sizing: border-box;
+  height: 2.75rem;
+  padding: 0 0.75rem;
   background-color: var(--color-superficie);
   color: var(--color-texto);
   border: 1px solid var(--color-borde);
