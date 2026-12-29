@@ -1,6 +1,6 @@
 // 1. Resumen del viaje: una tarjeta blanca con borde
 .resumen {
-  background-color: #fff;
+  background-color: var(--color-superficie);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   padding: 1rem;
@@ -21,9 +21,9 @@
   // carrocería del bus: borde grueso, frente más redondeado que la parte trasera
   width: fit-content; // la caja mide lo que miden los asientos, no todo el ancho
   padding: 1rem 1.25rem 1.5rem;
-  border: 3px solid var(--color-primario);
+  border: 3px solid var(--color-borde);
   border-radius: 2.5rem 2.5rem 0.75rem 0.75rem; // arriba = frente, abajo = parte trasera
-  background-color: #fff;
+  background-color: var(--color-superficie);
 
   // frente del bus: una fila extra arriba, creada solo con CSS (no cuenta como asiento)
   &::before {
@@ -31,7 +31,7 @@
     grid-column: 1 / -1; // ocupa toda la fila, de la 1.ª a la última columna
     text-align: center;
     font-size: 0.8rem;
-    color: var(--color-primario);
+    color: var(--color-texto-suave);
     padding-bottom: 0.5rem;
     border-bottom: 2px dashed var(--color-borde); // separa la cabina de los asientos
     margin-bottom: 0.25rem;
@@ -42,7 +42,7 @@
     height: 3rem;
     padding: 0;
     // libre: blanco con borde azul (el global lo pinta azul, aquí lo sobrescribimos)
-    background-color: #fff;
+    background-color: var(--color-superficie);
     color: var(--color-primario);
     border: 2px solid var(--color-primario);
 
@@ -129,9 +129,9 @@ form {
 
 // 5. Confirmación: tarjeta como el resumen, con borde verde de "éxito"
 .confirmacion {
-  background-color: #fff;
+  background-color: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  border-left: 4px solid #2e7d32; // verde
+  border-left: 4px solid var(--color-exito); // verde
   border-radius: var(--radio);
   padding: 1rem;
 
