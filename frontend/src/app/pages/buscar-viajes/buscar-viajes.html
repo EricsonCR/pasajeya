@@ -42,7 +42,7 @@
 
 @if (errores().length > 0) {
   @for (e of errores(); track $index) {
-    <p>{{ e }}</p>
+    <p class="error aviso">{{ e }}</p>
   }
 }
 
