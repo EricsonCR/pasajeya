@@ -48,41 +48,43 @@
 
 @if (buscado()) {
   @if (viajes().length > 0) {
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Salida</th>
-          <th>Llegada</th>
-          <th>Tipo Servicio</th>
-          <th>Precio</th>
-          <th>Asientos disponibles</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (v of viajes(); track v.id) {
+    <div class="tabla">
+      <table>
+        <thead>
           <tr>
-            <td>{{ $index + 1 }}</td>
-            <td>{{ v.salida | date: 'dd/MM HH:mm' }}</td>
-            <td>{{ v.llegada | date: 'dd/MM HH:mm' }}</td>
-            <td>{{ v.tipoServicio }}</td>
-            <td>{{ v.precio | currency: 'PEN' : 'S/ ' }}</td>
-            <td [class.agotado]="v.asientosDisponibles === 0">
-              {{ v.asientosDisponibles === 0 ? 'Agotado' : v.asientosDisponibles }}
-            </td>
-            <td>
-              <button
-                [routerLink]="['/viajes', v.id, 'asientos']"
-                [disabled]="v.asientosDisponibles === 0"
-              >
-                Elegir asiento
-              </button>
-            </td>
+            <th>#</th>
+            <th>Salida</th>
+            <th>Llegada</th>
+            <th>Tipo Servicio</th>
+            <th>Precio</th>
+            <th>Asientos disponibles</th>
+            <th>Acción</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (v of viajes(); track v.id) {
+            <tr>
+              <td>{{ $index + 1 }}</td>
+              <td>{{ v.salida | date: 'dd/MM HH:mm' }}</td>
+              <td>{{ v.llegada | date: 'dd/MM HH:mm' }}</td>
+              <td>{{ v.tipoServicio }}</td>
+              <td>{{ v.precio | currency: 'PEN' : 'S/ ' }}</td>
+              <td [class.agotado]="v.asientosDisponibles === 0">
+                {{ v.asientosDisponibles === 0 ? 'Agotado' : v.asientosDisponibles }}
+              </td>
+              <td>
+                <button
+                  [routerLink]="['/viajes', v.id, 'asientos']"
+                  [disabled]="v.asientosDisponibles === 0"
+                >
+                  Elegir asiento
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   } @else {
     <p>No hay viajes para esta ruta y fecha</p>
   }
