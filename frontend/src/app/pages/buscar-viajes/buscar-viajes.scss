@@ -3,12 +3,23 @@ form {
   gap: 1rem; // espacio entre ellos
   align-items: flex-end; // alinea por debajo, asi el botón queda a la altura de los campos
   flex-wrap: wrap; // en pantallas chicas, baja a otra  linea
+
+  // celular: uno debajo del otro, todos al mismo ancho
+  @media (max-width: 700px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+// en celular la tabla se desliza sola; la página no se mueve
+.tabla {
+  overflow-x: auto;
 }
 
 table {
   border-collapse: collapse;
   margin: 20px 0;
-  background-color: #fff; // la tabla resalta sobre el fondo gris de la página
+  background-color: var(--color-superficie); // la tabla resalta sobre el fondo gris de la página
 
   th,
   td {
@@ -18,16 +29,17 @@ table {
   }
 
   thead {
-    background-color: var(--color-primario);
-    color: #fff;
-  }
-
-  tbody tr:nth-child(even) {
-    background-color: #f2f2f2;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
   }
 
   .agotado {
     color: var(--color-error);
     font-weight: bold;
   }
+}
+
+// separa el aviso de error del formulario
+.aviso {
+  margin-top: 1rem;
 }

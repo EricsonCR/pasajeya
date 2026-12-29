@@ -6,26 +6,26 @@
 }
 
 // 2. Tarjeta del boleto: esquinas redondeadas y sombra.
-// overflow: hidden recorta la cabecera azul y las muescas del corte a las esquinas de la tarjeta
+// overflow: hidden recorta la cabecera y las muescas del corte a las esquinas de la tarjeta
 .boleto {
-  background-color: #fff;
+  background-color: var(--color-superficie);
   border-radius: 16px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
   overflow: hidden;
 }
 
-// 3. Cabecera azul con la etiqueta blanca arriba
+// 3. Cabecera clara con la etiqueta arriba
 .cabecera {
-  background-color: var(--color-primario);
-  color: #fff;
+  background-color: var(--color-superficie);
+  color: var(--color-texto);
   text-align: center;
   padding: 1.5rem 1.5rem 2rem;
 }
 
 .etiqueta {
   display: inline-block;
-  background-color: #fff;
-  color: var(--color-primario);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -72,11 +72,11 @@
   &::after {
     content: '';
     flex: 1;
-    border-top: 2px dashed rgb(255 255 255 / 60%);
+    border-top: 2px dashed var(--color-borde);
   }
 }
 
-// Ícono del bus (SVG): carrocería blanca; ventanas y ruedas del azul de la cabecera
+// Ícono del bus (SVG): carrocería y ruedas oscuras, ventanas claras
 .bus {
   width: 56px;
   height: 28px;
@@ -84,16 +84,16 @@
 }
 
 .carroceria {
-  fill: #fff;
+  fill: var(--color-texto);
 }
 
-.ventana,
-.rueda {
-  fill: var(--color-primario);
+.ventana {
+  fill: var(--color-superficie);
 }
 
 .rueda {
-  stroke: #fff; // borde blanco: la rueda se ve separada de la carrocería
+  fill: var(--color-texto);
+  stroke: var(--color-superficie); // borde claro: la rueda se ve separada de la carrocería
   stroke-width: 2;
 }
 
@@ -101,7 +101,7 @@
 .destacado {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  background-color: #e8eef7; // azul muy claro, misma familia que la cabecera
+  background-color: var(--color-fondo);
   text-align: center;
   padding: 1.25rem 1rem;
 
@@ -115,12 +115,12 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #6b7280;
+    color: var(--color-texto-suave);
   }
 
   strong {
     font-size: 1.4rem;
-    color: var(--color-primario);
+    color: var(--color-texto);
   }
 }
 
@@ -147,7 +147,7 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #6b7280; // gris medio
+    color: var(--color-texto-suave);
   }
 
   strong {
@@ -157,7 +157,7 @@
 }
 
 .talon strong {
-  color: var(--color-primario);
+  color: var(--color-texto);
 }
 
 // 7. Línea de corte punteada con una muesca (medio círculo) a cada lado
@@ -194,4 +194,25 @@
   background-color: #fff8e1;
   border-left: 4px solid #f9a825;
   padding: 0.5rem 0.75rem;
+}
+
+// celular: menos espacio para que el boleto entre en la pantalla
+@media (max-width: 700px) {
+  .cabecera {
+    padding: 1rem 1.25rem;
+  }
+
+  .ruta {
+    margin-top: 1rem;
+  }
+
+  .destacado {
+    padding: 0.75rem 1rem;
+  }
+
+  .datos,
+  .talon {
+    gap: 0.75rem 1rem;
+    padding: 1rem 1.25rem;
+  }
 }
