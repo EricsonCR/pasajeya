@@ -61,3 +61,4 @@ Detalle en GitHub Issues.
 | Sin épica | HU-08 Renovar mi reserva vencida | #42 |
 | Sin épica | HU-09 Estilo de página | #52 |
 | Sin épica | HU-10 Header y footer | #53 |
+| Sin épica | HU-11 Rediseño de la búsqueda | #54 |

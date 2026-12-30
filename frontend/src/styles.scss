@@ -2,8 +2,8 @@
 
 // 1. Paleta: variables CSS reutilizables desde cualquier componente con var(--nombre)
 :root {
-  --color-primario: #2c4a7a; // azul marino apagado
-  --color-primario-hover: #1f3557; // más oscuro, para el hover
+  --color-primario: #2f5799; // azul marino, un poco más vivo: color de marca
+  --color-primario-hover: #244478; // más oscuro, para el hover
   --color-texto: #1d1d1f;
   --color-texto-suave: #6e6e73; // etiquetas y datos secundarios
   --color-fondo: #f5f5f7;
@@ -14,6 +14,20 @@
   --color-exito: #2e7d32;
   --color-exito-fondo: #e8f5e9;
   --color-deshabilitado: #a1a1a6;
+  // portada del inicio
+  --color-crema: #fdf6ec; // texto sobre la foto y fondo de las cajas
+  --color-acento: var(--color-primario); // flecha e iconos
+  --degradado-boton: linear-gradient(180deg, var(--color-primario), var(--color-primario-hover)); // "Buscar" y "Elegir asiento"
+  --sombra-boton: 0 4px 12px rgb(47 87 153 / 0.45);
+  --sombra-boton-hover: 0 8px 18px rgb(47 87 153 / 0.6);
+  --color-vidrio: rgb(18 20 26 / 0.6); // header y buscador
+  --color-error-claro: #ffb4ab; // errores sobre fondo oscuro
+  --color-cafe: #3a322b; // texto de las tarjetas
+  --color-cafe-suave: #75695c; // datos secundarios
+  --color-arena: #f1ebe2; // fondo detrás de las tarjetas
+  --color-arena-borde: #e3d8c9;
+  --color-cafe-claro: #a89c8e; // símbolo S/
+  --ancho-contenido: 1080px; // ancho máximo de header, contenido y footer
   --radio: 6px; // esquinas redondeadas
 }
 
@@ -135,4 +149,42 @@ input {
   border-radius: var(--radio);
   padding: 0.5rem 0.75rem;
   margin: 0;
+}
+
+// en el inicio la portada ocupa todo el ancho: <main> deja de limitarlo
+:root:has(app-buscar-viajes) main {
+  max-width: none;
+  padding: 0;
+  background-color: var(--color-arena);
+}
+
+// en el inicio el header va transparente sobre la portada
+:root:has(app-buscar-viajes) .encabezado {
+  position: absolute; // sale del flujo y la foto sube detrás
+  box-sizing: border-box;
+  width: 100%;
+  background-color: transparent;
+  // estas variables cambian solo dentro del header
+  --color-primario: var(--color-crema); // blanco cálido: logo, bus y enlace activo
+  --color-texto: var(--color-crema); // menú y ruedas del bus
+  --color-superficie: var(--color-primario-hover); // ventanas del bus del logo
+}
+
+// al bajar, el header acompaña y se vuelve un vidrio oscuro (si el navegador anima según el scroll)
+@supports (animation-timeline: scroll()) {
+  :root:has(app-buscar-viajes) .encabezado {
+    position: fixed;
+    animation: encabezado-oscuro linear both;
+    animation-timeline: scroll(); // avanza con el scroll, no con el tiempo
+    animation-range: 0 8rem; // termina al bajar 8rem
+  }
+}
+
+// el texto no cambia: solo cambian el fondo y la sombra
+@keyframes encabezado-oscuro {
+  to {
+    background-color: var(--color-vidrio); // deja pasar los tonos de la foto
+    backdrop-filter: blur(12px); // vidrio esmerilado
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+  }
 }

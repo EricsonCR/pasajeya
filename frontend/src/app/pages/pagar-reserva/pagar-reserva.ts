@@ -110,7 +110,7 @@ export class PagarReserva implements OnInit, OnDestroy {
         visual: {
           texts: { formTitle: 'Tarjeta de crédito' },
           style: {
-            customVariables: { baseColor: '#2c4a7a', baseColorSecondVariant: '#6f9bd8' },
+            customVariables: { baseColor: '#2f5799', baseColorSecondVariant: '#6f9bd8' },
           },
         },
       },

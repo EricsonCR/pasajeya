@@ -1,41 +1,272 @@
+// botón principal del inicio: degradado, relieve y se levanta al pasar el mouse
+@mixin boton-llamativo {
+  background: var(--degradado-boton);
+  color: var(--color-crema);
+  box-shadow: var(--sombra-boton);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    background: var(--degradado-boton);
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-boton-hover);
+  }
+}
+
+// foto de fondo con el título y la tarjeta del buscador encima
+.portada {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; // título y tarjeta abajo: el bus se ve arriba
+  align-items: center;
+  min-height: 36rem; // cuanto más alta, menos se recorta la foto
+  padding: 5rem 1rem 2rem; // arriba deja sitio al header transparente
+  // velo azul marino oscuro: más fuerte arriba (header) y abajo (título), suave al centro
+  background:
+    linear-gradient(
+      rgb(12 22 40 / 0.85),
+      rgb(12 22 40 / 0.3) 30%,
+      rgb(12 22 40 / 0.2) 60%,
+      rgb(12 22 40 / 0.5)
+    ),
+    url('/portada.avif') center / cover;
+
+  h1 {
+    color: var(--color-crema);
+    text-align: center;
+  }
+}
+
+.tarjeta {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  padding: 1.5rem;
+  background-color: var(--color-vidrio); // mismo vidrio oscuro que el header
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.18); // borde fino que la separa de la foto
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+
+  label {
+    color: var(--color-crema);
+  }
+
+  .campo .error {
+    color: var(--color-error-claro); // rojo claro: el normal no se lee sobre oscuro
+  }
+
+  select,
+  input {
+    background-color: var(--color-crema);
+    border-color: var(--color-crema);
+  }
+
+  .campo .ng-invalid.ng-touched {
+    border-color: var(--color-error-claro); // conserva el borde de error
+  }
+
+  button {
+    @include boton-llamativo;
+  }
+
+  // contorno al moverse con la tecla Tab
+  select,
+  input,
+  button {
+    &:focus-visible {
+      outline-color: var(--color-crema); // el azul no se ve sobre el panel oscuro
+    }
+  }
+}
+
 form {
-  display: flex; // los hijos se ponen en FILA
-  gap: 1rem; // espacio entre ellos
-  align-items: flex-end; // alinea por debajo, asi el botón queda a la altura de los campos
-  flex-wrap: wrap; // en pantallas chicas, baja a otra  linea
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto; // tres campos iguales y el botón
+  gap: 1rem;
+  align-items: start; // un error debajo de un campo no mueve a los demás
 
-  // celular: uno debajo del otro, todos al mismo ancho
+  button {
+    height: 2.75rem;
+    margin-top: 1.55rem; // baja el botón lo que ocupa la etiqueta
+  }
+
+  // celular: uno debajo del otro
   @media (max-width: 700px) {
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: 1fr;
+
+    button {
+      margin-top: 0;
+    }
   }
 }
 
-// en celular la tabla se desliza sola; la página no se mueve
-.tabla {
-  overflow-x: auto;
+.resultados {
+  box-sizing: border-box;
+  max-width: calc(var(--ancho-contenido) + 4rem); // contenido + 2rem por lado, igual que el buscador
+  margin: 0 auto;
+  padding: 1rem 2rem;
+
+  @media (max-width: 700px) {
+    padding: 1rem;
+  }
 }
 
-table {
-  border-collapse: collapse;
-  margin: 20px 0;
-  background-color: var(--color-superficie); // la tabla resalta sobre el fondo gris de la página
+// una tarjeta por viaje
+.viajes {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
 
-  th,
-  td {
-    border: 1px solid var(--color-borde);
-    padding: 10px;
-    text-align: left;
+// cuatro columnas: servicio, horario, precio y botón
+.viaje {
+  display: grid;
+  grid-template-columns: 11rem 1fr auto auto;
+  grid-template-areas: 'servicio horario precio boton';
+  align-items: center;
+  gap: 2rem;
+  padding: 1.5rem;
+  background-color: var(--color-crema);
+  color: var(--color-cafe);
+  border: 1px solid var(--color-arena-borde);
+  border-radius: 12px;
+
+  // celular: servicio y precio arriba, horario y botón a todo el ancho
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'servicio precio'
+      'horario horario'
+      'boton boton';
+    gap: 1rem;
+    padding: 1rem;
   }
 
-  thead {
-    background-color: var(--color-fondo);
-    color: var(--color-texto);
+  button {
+    grid-area: boton;
+    border-radius: 999px;
+
+    &:not(:disabled) {
+      @include boton-llamativo;
+    }
+
+    &:disabled {
+      background-color: var(--color-arena-borde);
+      color: var(--color-cafe-suave);
+    }
+  }
+}
+
+.definiciones {
+  display: none;
+}
+
+// iconos de línea: toman el color del texto que acompañan
+.icono {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &.acento {
+    color: var(--color-acento);
+  }
+}
+
+.servicio,
+.hora {
+  display: flex;
+  flex-direction: column;
+
+  span {
+    color: var(--color-cafe-suave);
+    font-size: 0.875rem;
+  }
+}
+
+.servicio {
+  grid-area: servicio;
+
+  strong {
+    font-size: 1.1rem;
+  }
+}
+
+.horario {
+  grid-area: horario;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hora {
+  align-items: center;
+
+  strong {
+    font-size: 1.4rem;
+  }
+}
+
+// duración encima de una línea punteada que termina en flecha
+.tramo {
+  flex: 1;
+  color: var(--color-cafe-suave);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.linea {
+  display: block;
+  position: relative;
+  margin-top: 0.25rem;
+  border-top: 1px dashed var(--color-cafe-suave);
+
+  // punta de la flecha: dos bordes girados
+  &::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    border-top: 2px solid var(--color-acento);
+    border-right: 2px solid var(--color-acento);
+    transform: rotate(45deg);
+  }
+}
+
+.precio {
+  grid-area: precio;
+  font-size: 1.4rem;
+  text-align: right;
+  white-space: nowrap;
+
+  small {
+    color: var(--color-cafe-claro);
+    font-size: 0.875rem;
+  }
+}
+
+// viaje sin asientos: fondo arena, datos atenuados y "Agotado" en rojo
+.viaje.agotado {
+  background-color: var(--color-arena);
+
+  strong {
+    color: var(--color-cafe-suave);
   }
 
-  .agotado {
+  .sin-asientos {
     color: var(--color-error);
-    font-weight: bold;
+    font-weight: 700;
   }
 }
 
