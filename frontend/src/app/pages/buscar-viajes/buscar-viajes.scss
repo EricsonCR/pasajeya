@@ -1,13 +1,95 @@
-form {
-  display: flex; // los hijos se ponen en FILA
-  gap: 1rem; // espacio entre ellos
-  align-items: flex-end; // alinea por debajo, asi el botón queda a la altura de los campos
-  flex-wrap: wrap; // en pantallas chicas, baja a otra  linea
+// foto de fondo con el título y la tarjeta del buscador encima
+.portada {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; // título y tarjeta abajo: el bus se ve arriba
+  align-items: center;
+  min-height: 36rem; // cuanto más alta, menos se recorta la foto
+  padding: 5rem 1rem 2rem; // arriba deja sitio al header transparente
+  // velo azul marino oscuro: más fuerte arriba (header) y abajo (título), suave al centro
+  background:
+    linear-gradient(
+      rgb(12 22 40 / 0.85),
+      rgb(12 22 40 / 0.3) 30%,
+      rgb(12 22 40 / 0.2) 60%,
+      rgb(12 22 40 / 0.5)
+    ),
+    url('/portada.avif') center / cover;
 
-  // celular: uno debajo del otro, todos al mismo ancho
+  h1 {
+    color: var(--color-crema);
+    text-align: center;
+  }
+}
+
+.tarjeta {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  padding: 1.5rem;
+  background-color: var(--color-vidrio); // mismo vidrio oscuro que el header
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.18); // borde fino que la separa de la foto
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+
+  label {
+    color: var(--color-crema);
+  }
+
+  .campo .error {
+    color: var(--color-error-claro); // rojo claro: el normal no se lee sobre oscuro
+  }
+
+  select,
+  input {
+    background-color: var(--color-crema);
+    border-color: var(--color-crema);
+  }
+
+  .campo .ng-invalid.ng-touched {
+    border-color: var(--color-error-claro); // conserva el borde de error
+  }
+
+  button {
+    background-color: var(--color-acento);
+    color: var(--color-texto);
+    box-shadow: 0 4px 14px rgb(232 137 58 / 0.4);
+
+    &:hover {
+      background-color: var(--color-acento-hover);
+    }
+  }
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto; // tres campos iguales y el botón
+  gap: 1rem;
+  align-items: start; // un error debajo de un campo no mueve a los demás
+
+  button {
+    height: 2.75rem;
+    margin-top: 1.55rem; // baja el botón lo que ocupa la etiqueta
+  }
+
+  // celular: uno debajo del otro
   @media (max-width: 700px) {
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: 1fr;
+
+    button {
+      margin-top: 0;
+    }
+  }
+}
+
+.resultados {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+
+  @media (max-width: 700px) {
+    padding: 1rem;
   }
 }
 
