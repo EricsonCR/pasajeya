@@ -68,17 +68,17 @@
           <li class="viaje" [class.agotado]="v.asientosDisponibles === 0">
             <div class="servicio">
               <strong>
-                <svg class="icono acento"><use [attr.href]="'#i-' + v.tipoServicio" /></svg>
+                <svg class="icono acento" aria-hidden="true"><use [attr.href]="'#i-' + v.tipoServicio" /></svg>
                 {{ nombreServicio(v.tipoServicio) }}
               </strong>
               @if (v.asientosDisponibles === 0) {
                 <span class="sin-asientos">
-                  <svg class="icono"><use href="#i-asiento" /></svg>
+                  <svg class="icono" aria-hidden="true"><use href="#i-asiento" /></svg>
                   Agotado
                 </span>
               } @else {
                 <span>
-                  <svg class="icono"><use href="#i-asiento" /></svg>
+                  <svg class="icono" aria-hidden="true"><use href="#i-asiento" /></svg>
                   {{ v.asientosDisponibles }}
                   {{ v.asientosDisponibles === 1 ? 'asiento libre' : 'asientos libres' }}
                 </span>
@@ -89,13 +89,13 @@
               <div class="hora">
                 <strong>{{ v.salida | date: 'HH:mm' }}</strong>
                 <span>
-                  <svg class="icono"><use href="#i-calendario" /></svg>
+                  <svg class="icono" aria-hidden="true"><use href="#i-calendario" /></svg>
                   {{ v.salida | date: 'dd/MM' }}
                 </span>
               </div>
               <div class="tramo">
                 <span>
-                  <svg class="icono"><use href="#i-reloj" /></svg>
+                  <svg class="icono" aria-hidden="true"><use href="#i-reloj" /></svg>
                   {{ duracion(v.salida, v.llegada) }}
                 </span>
                 <span class="linea"></span>
@@ -103,7 +103,7 @@
               <div class="hora">
                 <strong>{{ v.llegada | date: 'HH:mm' }}</strong>
                 <span>
-                  <svg class="icono"><use href="#i-calendario" /></svg>
+                  <svg class="icono" aria-hidden="true"><use href="#i-calendario" /></svg>
                   {{ v.llegada | date: 'dd/MM' }}
                 </span>
               </div>

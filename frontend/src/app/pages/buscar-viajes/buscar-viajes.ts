@@ -72,7 +72,7 @@ export class BuscarViajes implements OnInit {
   }
 
   protected nombreServicio(tipo: Viaje['tipoServicio']): string {
-    if (tipo == 'Economico') return 'Económico';
+    if (tipo === 'Economico') return 'Económico';
     return tipo;
   }
 
