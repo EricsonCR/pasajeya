@@ -1,3 +1,10 @@
+// Página en columna y con al menos el alto de la ventana
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 // Encabezado: blanco, se funde con la página y queda fijo al hacer scroll
 .encabezado {
   position: sticky;
@@ -65,11 +72,43 @@ nav a {
 
 // Contenido de cada pantalla: centrado y con ancho máximo
 main {
-  max-width: 1080px;
+  flex: 1; // ocupa el alto sobrante y empuja el footer
+  box-sizing: border-box; // el padding cuenta dentro del ancho
+  width: 100%;
+  max-width: 1144px; // 1080px de contenido + 2rem por lado
   margin: 0 auto;
   padding: 2rem;
 
   @media (max-width: 700px) {
     padding: 1rem;
+  }
+}
+
+// Pie: blanco, con una línea azul marino arriba
+.pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  // misma alineación que el encabezado
+  padding: 1.5rem max(2rem, calc((100% - 1080px) / 2));
+  background-color: var(--color-superficie);
+  border-top: 1px solid var(--color-primario);
+
+  a {
+    color: var(--color-primario);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-texto-suave);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 700px) {
+    flex-direction: column; // nombre arriba y autor abajo
+    gap: 0.5rem;
+    padding: 1.25rem 1rem;
   }
 }
