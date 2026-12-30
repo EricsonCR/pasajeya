@@ -70,4 +70,20 @@ export class BuscarViajes implements OnInit {
       },
     });
   }
+
+  protected nombreServicio(tipo: Viaje['tipoServicio']): string {
+    if (tipo == 'Economico') return 'Económico';
+    return tipo;
+  }
+
+  protected duracion(salida: string, llegada: string): string {
+    const inicio = new Date(salida).getTime();
+    const fin = new Date(llegada).getTime();
+
+    const minutos = Math.floor((fin - inicio) / 60000);
+    const horas = Math.floor(minutos / 60);
+    const minutosRestantes = minutos % 60;
+
+    return minutosRestantes === 0 ? `${horas} h` : `${horas} h ${minutosRestantes} min`;
+  }
 }
