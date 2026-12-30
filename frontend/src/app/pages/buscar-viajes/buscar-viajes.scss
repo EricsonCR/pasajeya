@@ -41,7 +41,7 @@
 .tarjeta {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1080px;
+  max-width: var(--ancho-contenido);
   padding: 1.5rem;
   background-color: var(--color-vidrio); // mismo vidrio oscuro que el header
   backdrop-filter: blur(12px);
@@ -95,7 +95,7 @@ form {
 
 .resultados {
   box-sizing: border-box;
-  max-width: 1144px; // 1080px de contenido + 2rem por lado, igual que el buscador
+  max-width: calc(var(--ancho-contenido) + 4rem); // contenido + 2rem por lado, igual que el buscador
   margin: 0 auto;
   padding: 1rem 2rem;
 
