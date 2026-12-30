@@ -70,6 +70,15 @@
   button {
     @include boton-llamativo;
   }
+
+  // contorno al moverse con la tecla Tab
+  select,
+  input,
+  button {
+    &:focus-visible {
+      outline-color: var(--color-crema); // el azul no se ve sobre el panel oscuro
+    }
+  }
 }
 
 form {
