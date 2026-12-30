@@ -1,4 +1,11 @@
-// Encabezado: franja del color primario, fija arriba al hacer scroll
+// Página en columna y con al menos el alto de la ventana
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+// Encabezado: blanco, se funde con la página y queda fijo al hacer scroll
 .encabezado {
   position: sticky;
   top: 0;
@@ -6,13 +13,21 @@
   display: flex;
   justify-content: space-between; // logo a la izquierda, menú a la derecha
   align-items: center;
-  padding: 0.75rem 2rem;
-  background-color: var(--color-primario);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  // alinea logo y menú con los 1080px de <main>; en pantallas chicas deja 2rem
+  padding: 1rem max(2rem, calc((100% - 1080px) / 2));
+  background-color: var(--color-superficie);
 
   a {
-    color: #fff;
+    color: var(--color-texto);
     text-decoration: none;
+  }
+
+  .logo {
+    color: var(--color-primario);
+  }
+
+  @media (max-width: 700px) {
+    padding: 0.75rem 1rem;
   }
 }
 
@@ -29,38 +44,71 @@
   }
 
   .carroceria {
-    fill: #fff;
+    fill: var(--color-primario);
   }
 
   .ventana {
-    fill: var(--color-primario);
+    fill: var(--color-superficie);
   }
 
   .rueda {
     fill: var(--color-texto);
-    stroke: #fff;
+    stroke: var(--color-superficie);
     stroke-width: 2;
   }
 }
 
-// Enlaces del menú: subrayado al pasar el mouse y en la pantalla actual
+// Menú: azul marino y subrayado al pasar el mouse y en la pantalla actual
 nav a {
   padding-bottom: 0.25rem;
   border-bottom: 2px solid transparent; // reserva el espacio: el texto no salta
 
   &:hover,
   &.activo {
-    border-bottom-color: #fff;
+    color: var(--color-primario);
+    border-bottom-color: var(--color-primario);
   }
 }
 
 // Contenido de cada pantalla: centrado y con ancho máximo
 main {
-  max-width: 1080px;
+  flex: 1; // ocupa el alto sobrante y empuja el footer
+  box-sizing: border-box; // el padding cuenta dentro del ancho
+  width: 100%;
+  max-width: 1144px; // 1080px de contenido + 2rem por lado
   margin: 0 auto;
   padding: 2rem;
 
   @media (max-width: 700px) {
     padding: 1rem;
+  }
+}
+
+// Pie: blanco, con una línea azul marino arriba
+.pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  // misma alineación que el encabezado
+  padding: 1.5rem max(2rem, calc((100% - 1080px) / 2));
+  background-color: var(--color-superficie);
+  border-top: 1px solid var(--color-primario);
+
+  a {
+    color: var(--color-primario);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-texto-suave);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 700px) {
+    flex-direction: column; // nombre arriba y autor abajo
+    gap: 0.5rem;
+    padding: 1.25rem 1rem;
   }
 }
